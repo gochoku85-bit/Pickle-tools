@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ちいかわカートURL作成</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#FFF8F4;
+    --bg-tint:#FFEFF2;
+    --card:#FFFFFF;
+    --paper:#FFFDF9;
+    --field:#FFFBF8;
+    --ink:#4A3A40;
+    --ink-soft:#7D6870;
+    --muted:#A08C94;
+    --accent:#F07E9C;
+    --accent-deep:#C64E70;
+    --accent-soft:#FFE3EA;
+    --cta:#C24468;
+    --cta-hover:#AE3659;
+    --cta-ink:#FFFFFF;
+    --accent-ring:rgba(240,126,156,.4);
+    --mint:#CFEBDD;
+    --mint-ink:#3E7D63;
+    --butter:#FFEDB4;
+    --line:#F2DCE2;
+    --line-strong:#E6C6CF;
+    --danger:#D2556B;
+    --danger-soft:#FFECEF;
+    --shadow:0 1px 2px rgba(92,58,70,.05), 0 12px 26px -18px rgba(146,72,94,.35);
+    --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#221A1E;
+      --bg-tint:#2A2025;
+      --card:#2B2227;
+      --paper:#2F252A;
+      --field:#342930;
+      --ink:#F7EBEE;
+      --ink-soft:#D3BEC5;
+      --muted:#AC959D;
+      --accent:#FF9BB4;
+      --accent-deep:#FFB9CB;
+      --accent-soft:#3D2A32;
+      --cta:#FF9BB4;
+      --cta-hover:#FFB4C7;
+      --cta-ink:#2B1219;
+      --accent-ring:rgba(255,155,180,.45);
+      --mint:#2C4238;
+      --mint-ink:#9BD8BC;
+      --butter:#4A3E24;
+      --line:#413137;
+      --line-strong:#5A434B;
+      --danger:#FF8AA1;
+      --danger-soft:#3E262D;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 16px 30px -22px #000;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(120% 60% at 100% 0%, var(--bg-tint) 0%, transparent 60%),
+      radial-gradient(90% 50% at 0% 8%, rgba(207,235,221,.45) 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+  .wrap{
+    max-width:1060px;
+    margin:0 auto;
+    padding:18px 16px calc(108px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- header ---------- */
+  .hero{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:6px 4px 16px;
+  }
+  .hero-text{min-width:0;flex:1}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11px;font-weight:700;letter-spacing:.14em;
+    color:var(--accent-deep);
+    background:var(--accent-soft);
+    padding:4px 10px;border-radius:999px;
+  }
+  .eyebrow::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  h1{
+    margin:8px 0 4px;
+    font-size:26px;
+    line-height:1.25;
+    letter-spacing:.01em;
+    font-weight:800;
+  }
+  .sub{margin:0;color:var(--ink-soft);font-size:12.5px;line-height:1.55}
+  .mascot{width:86px;height:86px;flex:0 0 auto;filter:drop-shadow(0 8px 14px rgba(198,78,112,.16))}
+
+  /* ---------- layout ---------- */
+  .layout{display:block}
+  .col-main,.col-side{min-width:0}
+  .col-side{margin-top:16px}
+
+  @media (min-width:760px){
+    .layout{
+      display:grid;
+      grid-template-columns:minmax(0,1.6fr) minmax(310px,.9fr);
+      gap:18px;
+      align-items:start;
+    }
+    .col-side{position:sticky;top:18px;margin-top:0}
+    .wrap{padding:26px 24px calc(96px + env(safe-area-inset-bottom))}
+    h1{font-size:30px}
+    .mascot{width:104px;height:104px}
+  }
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    box-shadow:var(--shadow);
+    padding:16px;
+  }
+  .sec-title{
+    display:flex;align-items:center;gap:8px;
+    margin:0 0 12px;
+    font-size:12.5px;font-weight:800;letter-spacing:.08em;
+    color:var(--ink-soft);
+  }
+  .sec-title .dot{
+    width:8px;height:8px;border-radius:3px;
+    background:var(--accent);transform:rotate(12deg);
+  }
+  .sec-title .count{
+    margin-left:auto;
+    font-family:var(--mono);
+    font-size:11px;font-weight:700;color:var(--accent-deep);
+    background:var(--accent-soft);
+    padding:2px 8px;border-radius:999px;
+    letter-spacing:0;
+  }
+  .clear-all-btn{
+    font:inherit;font-size:11.5px;font-weight:700;
+    color:var(--danger);
+    background:transparent;
+    border:1px solid var(--line-strong);
+    border-radius:999px;
+    padding:3px 10px;
+    cursor:pointer;
+    letter-spacing:0;
+  }
+  .clear-all-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .clear-all-btn:active{transform:scale(.97)}
+
+  /* ---------- add ---------- */
+  textarea{
+    display:block;width:100%;
+    min-height:104px;
+    resize:vertical;
+    padding:12px 13px;
+    border:1.6px dashed var(--line-strong);
+    border-radius:16px;
+    background:var(--field);
+    color:var(--ink);
+    font-family:var(--mono);
+    font-size:12px;
+    line-height:1.75;
+    -webkit-appearance:none;
+  }
+  textarea::placeholder{color:var(--muted);opacity:.85}
+  @media (pointer: coarse){
+    /* iOS が入力時に画面を拡大しないよう 16px 以上にする */
+    textarea{font-size:16px;line-height:1.55}
+  }
+  textarea:focus{
+    outline:none;
+    border-color:var(--accent);
+    border-style:solid;
+    background:var(--card);
+    box-shadow:0 0 0 4px var(--accent-ring);
+  }
+  .add-row{display:flex;gap:9px;margin-top:11px}
+  .btn{
+    font:inherit;font-weight:700;
+    border:0;border-radius:999px;
+    padding:12px 20px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{
+    flex:1;
+    color:var(--cta-ink);
+    background:var(--cta);
+    box-shadow:0 10px 20px -12px rgba(158,52,82,.75), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .btn.primary:hover{background:var(--cta-hover)}
+  .btn.primary:disabled{opacity:.7;cursor:default;transform:none}
+  .btn.ghost{
+    color:var(--ink-soft);
+    background:transparent;
+    border:1.6px solid var(--line-strong);
+    padding:12px 16px;
+  }
+  .btn.ghost:hover{background:var(--field)}
+  .btn:focus-visible,.icon-btn:focus-visible,select:focus-visible,a:focus-visible{
+    outline:3px solid var(--accent-ring);outline-offset:2px;
+  }
+  .input-hint{margin:7px 2px 0;font-size:11.5px;color:var(--muted)}
+
+  .notices{margin-top:11px;display:grid;gap:7px}
+  .notice{
+    display:block;
+    font-size:12px;line-height:1.55;
+    color:var(--danger);
+    background:var(--danger-soft);
+    border:1px solid rgba(210,85,107,.25);
+    border-radius:12px;
+    padding:8px 11px;
+  }
+  .notice .url{display:block;font-size:10.5px;color:var(--ink-soft);word-break:break-all;margin-bottom:1px}
+
+  /* ---------- item list ---------- */
+  .list{display:grid;gap:10px}
+  .item{
+    position:relative;
+    display:grid;
+    grid-template-columns:62px minmax(0,1fr);
+    gap:11px;
+    padding:11px 38px 11px 11px;
+    background:var(--field);
+    border:1px solid var(--line);
+    border-radius:18px;
+    transition:border-color .18s ease, background .18s ease;
+  }
+  .item:focus-within{border-color:var(--line-strong);background:var(--card)}
+  .thumb{
+    position:relative;
+    width:62px;height:62px;
+    border-radius:14px;
+    overflow:hidden;
+    background:
+      repeating-linear-gradient(45deg, var(--accent-soft) 0 6px, transparent 6px 12px),
+      var(--card);
+    border:1px solid var(--line);
+    display:grid;place-items:center;
+  }
+  .thumb-fallback{
+    position:absolute;inset:0;
+    display:grid;place-items:center;
+    font-size:22px;font-weight:800;color:var(--accent-deep);opacity:.55;
+  }
+  .thumb img{position:relative;width:100%;height:100%;object-fit:cover;display:block}
+  .item-body{min-width:0}
+  .item-title{
+    margin:0 0 3px;
+    font-size:13.5px;font-weight:700;line-height:1.45;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    word-break:break-word;overflow-wrap:anywhere;
+  }
+  .item-meta{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+  .price{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--accent-deep);letter-spacing:-.02em}
+  .unit{font-size:10.5px;color:var(--muted)}
+  .oos{
+    font-size:10px;font-weight:700;color:var(--ink-soft);
+    border:1px solid var(--line-strong);border-radius:999px;padding:1px 7px;
+  }
+  .item-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .v-wrap{display:flex;align-items:center;gap:6px;min-width:0}
+  .v-label{font-size:10.5px;color:var(--muted);flex:0 0 auto}
+  select{
+    max-width:170px;
+    font:inherit;font-size:12px;font-weight:600;
+    color:var(--ink);
+    background-color:var(--card);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23A08C94' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center;background-size:9px;
+    -webkit-appearance:none;appearance:none;
+    border:1.4px solid var(--line-strong);
+    border-radius:999px;
+    padding:5px 26px 5px 11px;
+    cursor:pointer;
+  }
+  .vid{
+    flex:1 1 auto;min-width:0;max-width:100%;
+    font-family:var(--mono);font-size:10.5px;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .stepper{
+    display:inline-flex;align-items:center;gap:2px;
+    background:var(--accent-soft);
+    border-radius:999px;
+    padding:2px;
+  }
+  .step{
+    width:28px;height:28px;
+    display:grid;place-items:center;
+    border:0;border-radius:50%;
+    background:var(--card);
+    color:var(--accent-deep);
+    font-family:var(--mono);font-size:16px;font-weight:700;line-height:1;
+    cursor:pointer;
+    box-shadow:0 1px 2px rgba(92,58,70,.12);
+  }
+  .step:disabled{opacity:.35;cursor:default;box-shadow:none}
+  .step:active:not(:disabled){transform:scale(.94)}
+  .qty{
+    min-width:30px;text-align:center;
+    font-family:var(--mono);font-size:13px;font-weight:700;
+    color:var(--ink);
+  }
+  .prod-link{
+    font-size:11px;color:var(--ink-soft);text-decoration:none;
+    border-bottom:1px dotted var(--line-strong);
+    padding-bottom:1px;white-space:nowrap;
+  }
+  .prod-link:hover{color:var(--accent-deep);border-color:var(--accent)}
+  .del{
+    position:absolute;top:8px;right:8px;
+    width:26px;height:26px;
+    display:grid;place-items:center;
+    border:0;border-radius:50%;
+    background:transparent;color:var(--muted);
+    font-size:16px;line-height:1;cursor:pointer;
+  }
+  .del:hover,.del:focus-visible{background:var(--danger-soft);color:var(--danger)}
+
+  .empty{
+    text-align:center;
+    color:var(--muted);
+    padding:22px 10px 10px;
+  }
+  .empty svg{width:78px;height:78px;margin-bottom:6px;opacity:.9}
+  .empty p{margin:0;font-size:12.5px}
+  .empty .empty-title{font-weight:700;color:var(--ink-soft);font-size:13.5px;margin-bottom:2px}
+
+  /* ---------- receipt ---------- */
+  .receipt{
+    background:
+      linear-gradient(180deg, var(--paper) 0%, var(--paper) 100%);
+    border-color:var(--line-strong);
+    position:relative;
+    overflow:hidden;
+  }
+  .receipt::before{
+    content:"";
+    position:absolute;inset:0 0 auto;
+    height:5px;
+    background:repeating-linear-gradient(90deg, var(--accent) 0 14px, transparent 14px 22px);
+    opacity:.55;
+  }
+  .receipt .sec-title{margin-top:4px}
+  .url-box{
+    min-height:76px;
+    max-height:190px;
+    overflow:auto;
+    padding:11px 12px;
+    border:1.5px dashed var(--line-strong);
+    border-radius:14px;
+    background:var(--field);
+    font-family:var(--mono);
+    font-size:11.5px;
+    line-height:1.65;
+    word-break:break-all;
+    color:var(--ink);
+    user-select:all;
+    -webkit-user-select:all;
+    -webkit-overflow-scrolling:touch;
+  }
+  .url-box.is-empty{
+    color:var(--muted);
+    font-family:var(--sans);
+    font-size:12px;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;
+    user-select:none;-webkit-user-select:none;
+  }
+  .out-actions{display:flex;gap:8px;margin-top:10px}
+  .copy-btn{
+    flex:1;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    font:inherit;font-size:13px;font-weight:700;
+    color:var(--accent-deep);
+    background:var(--accent-soft);
+    border:1.5px solid transparent;
+    border-radius:999px;
+    padding:10px 12px;
+    cursor:pointer;
+  }
+  .copy-btn:disabled{opacity:.5;cursor:default}
+  .copy-btn:active:not(:disabled){transform:scale(.985)}
+  .copy-btn svg{width:15px;height:15px}
+  .open-link{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    margin-top:8px;
+    padding:12px;
+    font-size:12.5px;font-weight:700;
+    color:var(--cta-ink);text-decoration:none;
+    background:var(--cta);
+    border-radius:14px;
+    box-shadow:0 8px 18px -12px rgba(158,52,82,.8);
+  }
+  .open-link:hover{background:var(--cta-hover)}
+  .open-link svg{width:14px;height:14px}
+  .open-link.is-off{
+    background:var(--line-strong);
+    color:var(--muted);
+    box-shadow:none;
+    pointer-events:none;
+    opacity:.8;
+  }
+  .auto-link{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    margin-top:8px;
+    padding:12px;
+    font-size:12.5px;font-weight:800;
+    color:#3B2A16;text-decoration:none;
+    background:linear-gradient(180deg,#FFE9A8 0%,#FFD873 100%);
+    border:1px solid #E7BE55;
+    border-radius:14px;
+    box-shadow:0 8px 18px -12px rgba(160,120,20,.7);
+    cursor:pointer;
+  }
+  .auto-link:hover{filter:brightness(.985)}
+  .auto-link:active{transform:translateY(1px)}
+  .auto-link svg{width:14px;height:14px}
+  .auto-link.is-off{
+    background:var(--line-strong);color:var(--muted);
+    border-color:transparent;box-shadow:none;
+    pointer-events:none;opacity:.8;
+  }
+  .auto-link.is-armed{
+    background:linear-gradient(180deg,#FFC9D4 0%,#FF9BB4 100%);
+    border-color:#E2748F;
+    color:#4A2029;
+    box-shadow:0 0 0 4px var(--accent-ring);
+  }
+  .receipt-note{margin:9px 2px 0;font-size:11px;line-height:1.5;color:var(--muted)}
+  .copy-hint{
+    margin:7px 2px 0;
+    font-size:11.5px;font-weight:700;line-height:1.5;
+    color:var(--accent-deep);
+  }
+  .side-hint{
+    margin:12px 4px 0;
+    font-size:11.5px;line-height:1.6;color:var(--muted);
+  }
+  .side-hint b{color:var(--ink-soft);font-weight:700}
+
+  /* ---------- totals bar ---------- */
+  .bottombar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+    background:var(--bg);
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter:blur(14px);
+    backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+  }
+  .bar-inner{
+    max-width:1040px;margin:0 auto;
+    display:flex;align-items:center;gap:12px;
+  }
+  .totals{min-width:0;line-height:1.25}
+  .totals .t-label{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+  .totals .t-main{display:flex;align-items:baseline;gap:7px}
+  .totals .t-price{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--ink);letter-spacing:-.03em}
+  .totals .t-count{font-size:11px;color:var(--ink-soft)}
+  .bar-btn{
+    margin-left:auto;
+    display:inline-flex;align-items:center;gap:7px;
+    font:inherit;font-size:13.5px;font-weight:800;
+    color:var(--cta-ink);
+    background:var(--cta);
+    border:0;border-radius:999px;
+    padding:12px 20px;
+    box-shadow:0 8px 18px -10px rgba(158,52,82,.8);
+    cursor:pointer;
+  }
+  .bar-btn:hover:not(:disabled){background:var(--cta-hover)}
+  .bar-btn:disabled{background:var(--line-strong);color:var(--muted);box-shadow:none;cursor:default}
+  .bar-btn svg{width:15px;height:15px}
+  .bar-btn:active:not(:disabled){transform:translateY(1px)}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));
+    transform:translate(-50%, 12px);
+    z-index:40;
+    display:flex;align-items:center;gap:12px;
+    max-width:calc(100% - 32px);
+    padding:10px 16px;
+    background:#3F3036;
+    color:#FFF6F8;
+    font-size:12.5px;font-weight:600;
+    border-radius:999px;
+    box-shadow:0 14px 30px -12px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .toast button{
+    font:inherit;font-weight:800;font-size:12.5px;
+    color:#FFC3D2;background:transparent;border:0;padding:0;
+    text-decoration:underline;cursor:pointer;white-space:nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+  /* 更新バー（画面上部・小さく目立たない） */
+  .updbar{
+    display:flex;align-items:center;justify-content:flex-end;gap:8px;
+    min-height:22px;margin:0 0 6px;font-size:12px;line-height:1.4;
+    color:var(--muted);
+  }
+  .updbar[hidden]{display:none}
+  .updbar.has{color:var(--accent)}
+  .updbar-btn{
+    font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+  }
+  .updbar-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .updbar-btn[hidden]{display:none}
+  .updbar.busy .updbar-btn{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+<div class="updbar" id="updbar" hidden>
+  <span id="updText">更新を確認中…</span>
+  <button class="updbar-btn" id="updBtn" type="button" hidden>今すぐ更新</button>
+</div>
+
+  <header class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">ちいかわマーケット</span>
+      <h1>カートURL作成</h1>
+      <p class="sub">ほしい商品のURLをはり付けて、まとめてカートに入れるリンクをつくります。</p>
+    </div>
+    <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="basketFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFD9E3"/>
+          <stop offset="1" stop-color="#F5A9BE"/>
+        </linearGradient>
+      </defs>
+      <path d="M40 44c0-13 8.5-21 20-21s20 8 20 21" fill="none" stroke="#C98A9C" stroke-width="5" stroke-linecap="round"/>
+      <path d="M25 43h70l-8.5 47.5A11 11 0 0 1 75.7 100H44.3a11 11 0 0 1-10.8-9.5z" fill="url(#basketFill)" stroke="#C98A9C" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M39 51v42M53 51v42M67 51v42M81 51v42" stroke="#FFFFFF" stroke-opacity=".42" stroke-width="4"/>
+      <circle cx="51.5" cy="69" r="3.4" fill="#5B444A"/>
+      <circle cx="68.5" cy="69" r="3.4" fill="#5B444A"/>
+      <path d="M56 78.5c2.6 2.8 5.4 2.8 8 0" stroke="#5B444A" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <circle cx="41" cy="76" r="4" fill="#F27E9D" opacity=".5"/>
+      <circle cx="79" cy="76" r="4" fill="#F27E9D" opacity=".5"/>
+      <path d="M96 30l1.6 3.4 3.4 1.6-3.4 1.6L96 40l-1.6-3.4-3.4-1.6 3.4-1.6z" fill="#CFEBDD"/>
+      <circle cx="22" cy="34" r="2.4" fill="#F5A9BE"/>
+    </svg>
+  </header>
+
+  <div class="layout">
+    <div class="col-main">
+      <section class="card add-card">
+        <h2 class="sec-title"><span class="dot"></span>商品URL</h2>
+        <textarea id="urlInput" autocapitalize="off" autocorrect="off" spellcheck="false"
+          placeholder="https://chiikawamarket.jp/products/4571609408697&#10;1行に1つ。まとめてはり付けOK（スペース区切りも可）"></textarea>
+        <div class="add-row">
+          <button id="addBtn" class="btn primary" type="button">商品を追加</button>
+          <button id="clearBtn" class="btn ghost" type="button">クリア</button>
+        </div>
+        <p class="input-hint">商品ページのURLならどれでもOK（/collections/…/products/… も可）。一度に10件まで。</p>
+        <div id="notices" class="notices" hidden aria-live="polite"></div>
+      </section>
+
+      <section class="card items-card" style="margin-top:14px">
+        <h2 class="sec-title"><span class="dot"></span>カートに入れるもの<span id="countPill" class="count">0点</span><button id="clearAllBtn" class="clear-all-btn" type="button" hidden>オールクリア</button></h2>
+        <div id="list" class="list"></div>
+        <div id="empty" class="empty" hidden>
+          <svg viewBox="0 0 80 80" aria-hidden="true">
+            <rect x="16" y="12" width="48" height="58" rx="8" fill="none" stroke="#E6C6CF" stroke-width="3" stroke-dasharray="5 5"/>
+            <path d="M27 30h26M27 40h20M27 50h14" stroke="#F0A9BC" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M56 54c3-4 8-1.5 8 2 0 3.2-4 5.6-8 8-4-2.4-8-4.8-8-8 0-3.5 5-6 8-2z" fill="#FFD9E3"/>
+          </svg>
+          <p class="empty-title">まだ何も入っていません</p>
+          <p>上のURL欄から商品を追加してみてください。</p>
+        </div>
+      </section>
+    </div>
+
+    <aside class="col-side">
+      <section class="card receipt">
+        <div class="out-actions" style="margin-top:2px">
+          <button id="copyBtn" class="copy-btn" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H16"/>
+            </svg>
+            URLをコピー
+          </button>
+        </div>
+        <p id="copyHint" class="copy-hint" hidden>コピーできませんでした。</p>
+        <a id="openCartLink" class="open-link is-off" href="#" target="_blank" rel="noopener" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>
+          </svg>
+          ちいかわマーケットで開く
+        </a>
+        <p class="receipt-note">開くと、選んだ商品がまとめてカートに入ります。</p>
+        <a id="autoBuyLink" class="auto-link is-off" href="#" target="_blank" rel="noopener" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3c3.6 1.2 6 4.6 6 8.5 0 2-1 3.8-2.6 5H8.6A6.4 6.4 0 0 1 6 11.5C6 7.6 8.4 4.2 12 3z"/><circle cx="12" cy="10" r="1.8"/><path d="M9 16.5 7 21l3.4-1.2M15 16.5 17 21l-3.4-1.2"/>
+          </svg>
+          <span id="autoBuyLabel" class="label">🚀 自動購入スタート（拡張連携）</span>
+        </a>
+        <p class="receipt-note" id="autoBuyNote">🚀を押すと確認のため「もう一度押すと開始」に変わります（6秒以内）。2回目でこのタブが自動購入モードのカートURLに移動します（←戻るで戻れます）。</p>
+      </section>
+      <p class="side-hint"><b>ヒント：</b>URLの <span class="mono">?variant=</span> が付いていると、その種類を選んだ状態で追加します。数量は <span class="mono">−</span> / <span class="mono">＋</span> で変えられます。</p>
+    </aside>
+  </div>
+</main>
+
+<div class="bottombar">
+  <div class="bar-inner">
+    <div class="totals">
+      <span class="t-label">合計</span>
+      <span class="t-main">
+        <span id="totalPrice" class="t-price">¥0</span>
+        <span id="totalCount" class="t-count">0点</span>
+      </span>
+    </div>
+    <button id="barCopyBtn" class="bar-btn" type="button" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H16"/>
+      </svg>
+      URLをコピー
+    </button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PREFIX = 'cc:v1:';
+  var CART_BASE = 'https://chiikawamarket.jp/cart/';
+  var MAX_URLS = 10;
+  var MAX_QTY = 99;
+
+  var FALLBACK_SAMPLE = {
+    handle: '4571609408697',
+    title: 'ちいかわ ちいかわクリニック おだいじにね。マスコット（ナースなちいかわ）',
+    price: 1980,
+    currency: 'JPY',
+    price_label: '¥1,980',
+    image: '',
+    url: 'https://chiikawamarket.jp/products/4571609408697',
+    variants: [{ id: '67475340361969', title: '通常', price: 1980, price_label: '¥1,980', sku: '4571609408697', available: null }],
+    default_variant_id: '67475340361969'
+  };
+
+  var items = [];
+  var busy = false;
+  var toastTimer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var urlInput = $('urlInput');
+  var addBtn = $('addBtn');
+  var clearBtn = $('clearBtn');
+  var clearAllBtn = $('clearAllBtn');
+  var noticesEl = $('notices');
+  var listEl = $('list');
+  var emptyEl = $('empty');
+  var countPill = $('countPill');
+  var cartUrlEl = $('cartUrl');
+  var copyBtn = $('copyBtn');
+  var copyHint = $('copyHint');
+  var barCopyBtn = $('barCopyBtn');
+  var openCartLink = $('openCartLink');
+  var autoBuyLink = $('autoBuyLink');
+  var autoBuyLabel = $('autoBuyLabel');
+  var autoBuyNote = $('autoBuyNote');
+  var autoArmedUntil = 0;
+  var autoArmTimer = null;
+  var totalPrice = $('totalPrice');
+  var totalCount = $('totalCount');
+  var toastEl = $('toast');
+
+  /* ---------------- storage ---------------- */
+
+  function lsGet(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* noop */ }
+  }
+  function lsDel(key) {
+    try { localStorage.removeItem(key); } catch (e) { /* noop */ }
+  }
+
+  function saveItem(item) { lsSet(PREFIX + 'item:' + item.uid, item); }
+  function saveOrder() { lsSet(PREFIX + 'order', items.map(function (i) { return i.uid; })); }
+
+  function newUid() {
+    return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  /* ---------------- helpers ---------------- */
+
+  function yen(n) {
+    var v = Number(n) || 0;
+    return '¥' + v.toLocaleString('ja-JP');
+  }
+
+  function variantOf(item) {
+    for (var i = 0; i < item.variants.length; i++) {
+      if (item.variants[i].id === item.variantId) return item.variants[i];
+    }
+    return item.variants[0] || { id: item.variantId, title: '', price: 0, price_label: '' };
+  }
+
+  function itemPrice(item) {
+    var v = variantOf(item);
+    return Number(v.price) || 0;
+  }
+
+  function itemPriceLabel(item) {
+    var v = variantOf(item);
+    if (v.price_label) return v.price_label;
+    return yen(itemPrice(item));
+  }
+
+  function cartUrl() {
+    if (!items.length) return '';
+    return CART_BASE + items.map(function (i) { return i.variantId + ':' + i.qty; }).join(',');
+  }
+
+  /* 拡張連携：このしるしが付いたタブだけが自動モードになる */
+  function autoUrl() {
+    var url = cartUrl();
+    return url ? url + '#pickle_auto=1' : '';
+  }
+
+  function setAutoArmed(on) {
+    if (!autoBuyLink) return;
+    clearTimeout(autoArmTimer);
+    autoArmedUntil = on ? Date.now() + 6000 : 0;
+    autoBuyLink.classList.toggle('is-armed', on);
+    if (autoBuyLabel) {
+      autoBuyLabel.textContent = on
+        ? '⚠️ もう一度押すと開始（6秒以内）'
+        : '🚀 自動購入スタート（拡張連携）';
+    }
+    if (on) {
+      autoArmTimer = setTimeout(function () {
+        setAutoArmed(false);
+      }, 6200);
+    }
+  }
+
+  function itemFromApi(raw) {
+    var variants = (raw.variants || []).map(function (v) {
+      return {
+        id: String(v.id),
+        title: v.title || '通常',
+        price: v.price,
+        price_label: v.price_label || (v.price != null ? yen(v.price) : ''),
+        sku: v.sku || '',
+        available: v.available
+      };
+    });
+    var ids = variants.map(function (v) { return v.id; });
+    var chosen = String(raw.default_variant_id || '');
+    if (ids.indexOf(chosen) === -1) chosen = ids[0] || '';
+    return {
+      uid: newUid(),
+      handle: raw.handle,
+      url: raw.url,
+      title: raw.title,
+      image: raw.image || '',
+      currency: raw.currency || 'JPY',
+      variants: variants,
+      variantId: chosen,
+      qty: 1
+    };
+  }
+
+  /* ---------------- rendering ---------------- */
+
+  function buildThumb(item) {
+    var thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    var fb = document.createElement('span');
+    fb.className = 'thumb-fallback';
+    fb.textContent = (item.title || 'ち').slice(0, 1);
+    thumb.appendChild(fb);
+    if (item.handle) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.src = 'api/image?h=' + encodeURIComponent(item.handle);
+      img.addEventListener('error', function () { img.remove(); });
+      thumb.appendChild(img);
+    }
+    return thumb;
+  }
+
+  function buildItem(item) {
+    var el = document.createElement('article');
+    el.className = 'item';
+    el.dataset.uid = item.uid;
+
+    el.appendChild(buildThumb(item));
+
+    var body = document.createElement('div');
+    body.className = 'item-body';
+
+    var title = document.createElement('h3');
+    title.className = 'item-title';
+    title.textContent = item.title;
+    body.appendChild(title);
+
+    var meta = document.createElement('div');
+    meta.className = 'item-meta';
+    var price = document.createElement('span');
+    price.className = 'price';
+    price.textContent = itemPriceLabel(item);
+    meta.appendChild(price);
+    var unit = document.createElement('span');
+    unit.className = 'unit';
+    unit.textContent = '/ 1点';
+    meta.appendChild(unit);
+    var oos = document.createElement('span');
+    oos.className = 'oos';
+    oos.textContent = '在庫なし';
+    oos.hidden = variantOf(item).available !== false;
+    meta.appendChild(oos);
+    body.appendChild(meta);
+
+    var row = document.createElement('div');
+    row.className = 'item-row';
+
+    if (item.variants.length > 1) {
+      var wrap = document.createElement('div');
+      wrap.className = 'v-wrap';
+      var lab = document.createElement('span');
+      lab.className = 'v-label';
+      lab.textContent = '種類';
+      wrap.appendChild(lab);
+      var sel = document.createElement('select');
+      sel.setAttribute('aria-label', '種類を選ぶ');
+      item.variants.forEach(function (v) {
+        var opt = document.createElement('option');
+        opt.value = v.id;
+        opt.textContent = v.title + (v.available === false ? '（在庫なし）' : '');
+        if (v.id === item.variantId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener('change', function () {
+        item.variantId = sel.value;
+        saveItem(item);
+        price.textContent = itemPriceLabel(item);
+        oos.hidden = variantOf(item).available !== false;
+        refresh();
+      });
+      wrap.appendChild(sel);
+      row.appendChild(wrap);
+    } else {
+      var vid = document.createElement('span');
+      vid.className = 'vid';
+      vid.textContent = 'Variant ID ' + item.variantId;
+      row.appendChild(vid);
+    }
+
+    var stepper = document.createElement('div');
+    stepper.className = 'stepper';
+    var minus = document.createElement('button');
+    minus.type = 'button';
+    minus.className = 'step';
+    minus.textContent = '−';
+    minus.setAttribute('aria-label', '数量を減らす');
+    minus.disabled = item.qty <= 1;
+    var qty = document.createElement('span');
+    qty.className = 'qty';
+    qty.textContent = String(item.qty);
+    var plus = document.createElement('button');
+    plus.type = 'button';
+    plus.className = 'step';
+    plus.textContent = '＋';
+    plus.setAttribute('aria-label', '数量を増やす');
+    plus.disabled = item.qty >= MAX_QTY;
+
+    minus.addEventListener('click', function () {
+      if (item.qty <= 1) return;
+      item.qty -= 1;
+      qty.textContent = String(item.qty);
+      minus.disabled = item.qty <= 1;
+      plus.disabled = item.qty >= MAX_QTY;
+      saveItem(item);
+      refresh();
+    });
+    plus.addEventListener('click', function () {
+      if (item.qty >= MAX_QTY) return;
+      item.qty += 1;
+      qty.textContent = String(item.qty);
+      minus.disabled = item.qty <= 1;
+      plus.disabled = item.qty >= MAX_QTY;
+      saveItem(item);
+      refresh();
+    });
+
+    stepper.appendChild(minus);
+    stepper.appendChild(qty);
+    stepper.appendChild(plus);
+    row.appendChild(stepper);
+
+    if (item.url) {
+      var link = document.createElement('a');
+      link.className = 'prod-link';
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = '商品ページ ↗';
+      row.appendChild(link);
+    }
+
+    body.appendChild(row);
+    el.appendChild(body);
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'del';
+    del.textContent = '×';
+    del.setAttribute('aria-label', 'この商品を削除');
+    del.addEventListener('click', function () { removeItem(item.uid); });
+    el.appendChild(del);
+
+    return el;
+  }
+
+  function renderList() {
+    listEl.replaceChildren();
+    items.forEach(function (item) { listEl.appendChild(buildItem(item)); });
+    emptyEl.hidden = items.length > 0;
+  }
+
+  function refresh() {
+    var count = items.reduce(function (n, i) { return n + i.qty; }, 0);
+    var total = items.reduce(function (n, i) { return n + itemPrice(i) * i.qty; }, 0);
+    var url = cartUrl();
+
+    countPill.textContent = count + '点';
+    clearAllBtn.hidden = items.length === 0;
+    totalCount.textContent = count + '点';
+    totalPrice.textContent = yen(total);
+
+    if (url) {
+      if (cartUrlEl) {
+        cartUrlEl.textContent = url;
+        cartUrlEl.classList.remove('is-empty');
+      }
+      openCartLink.href = url;
+      openCartLink.classList.remove('is-off');
+      openCartLink.setAttribute('aria-disabled', 'false');
+      if (autoBuyLink) {
+        autoBuyLink.href = autoUrl();
+        autoBuyLink.classList.remove('is-off');
+        autoBuyLink.setAttribute('aria-disabled', 'false');
+      }
+    } else {
+      if (cartUrlEl) {
+        cartUrlEl.textContent = '商品を追加すると、ここにURLが表示されます';
+        cartUrlEl.classList.add('is-empty');
+      }
+      openCartLink.href = '#';
+      openCartLink.classList.add('is-off');
+      openCartLink.setAttribute('aria-disabled', 'true');
+      if (autoBuyLink) {
+        autoBuyLink.href = '#';
+        autoBuyLink.classList.add('is-off');
+        autoBuyLink.setAttribute('aria-disabled', 'true');
+      }
+    }
+
+    copyBtn.disabled = !url;
+    barCopyBtn.disabled = !url;
+    if (!url) copyHint.hidden = true;
+  }
+
+  /* ---------------- actions ---------------- */
+
+  function toast(message, actionLabel, action) {
+    toastEl.replaceChildren();
+    var span = document.createElement('span');
+    span.textContent = message;
+    toastEl.appendChild(span);
+    if (actionLabel && action) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = actionLabel;
+      btn.addEventListener('click', function () {
+        toastEl.classList.remove('show');
+        action();
+      });
+      toastEl.appendChild(btn);
+    }
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, actionLabel ? 6000 : 2400);
+  }
+
+  function showNotices(rows) {
+    noticesEl.replaceChildren();
+    if (!rows || !rows.length) {
+      noticesEl.hidden = true;
+      return;
+    }
+    rows.forEach(function (row) {
+      var p = document.createElement('p');
+      p.className = 'notice';
+      if (row.url) {
+        var u = document.createElement('span');
+        u.className = 'url mono';
+        u.textContent = row.url;
+        p.appendChild(u);
+      }
+      var m = document.createElement('span');
+      m.textContent = row.message;
+      p.appendChild(m);
+      noticesEl.appendChild(p);
+    });
+    noticesEl.hidden = false;
+  }
+
+  function removeItem(uid) {
+    var index = -1;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].uid === uid) { index = i; break; }
+    }
+    if (index === -1) return;
+    var removed = items[index];
+    items.splice(index, 1);
+    lsDel(PREFIX + 'item:' + removed.uid);
+    saveOrder();
+    renderList();
+    refresh();
+    toast('削除しました', '元に戻す', function () {
+      items.splice(Math.min(index, items.length), 0, removed);
+      saveItem(removed);
+      saveOrder();
+      renderList();
+      refresh();
+      toast('元に戻しました');
+    });
+  }
+
+  function setBusy(state) {
+    busy = state;
+    addBtn.disabled = state;
+    addBtn.textContent = state ? '読み込み中…' : '商品を追加';
+  }
+
+  function addFromInput() {
+    if (busy) return;
+    var raw = urlInput.value;
+    var urls = raw.split(/[\s,、]+/).filter(Boolean);
+    if (!urls.length) {
+      showNotices([{ message: '商品ページのURLを入れてください。' }]);
+      urlInput.focus();
+      return;
+    }
+    if (urls.length > MAX_URLS) {
+      showNotices([{ message: '一度に追加できるのは' + MAX_URLS + '件までです。' }]);
+      return;
+    }
+
+    setBusy(true);
+    showNotices([]);
+
+    fetch('api/resolve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ urls: urls })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      var added = 0;
+      var bumped = 0;
+      (data.items || []).forEach(function (rawItem) {
+        var target = null;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].handle === rawItem.handle && items[i].variantId === String(rawItem.default_variant_id)) {
+            target = items[i];
+            break;
+          }
+        }
+        if (target) {
+          target.qty = Math.min(MAX_QTY, target.qty + 1);
+          if (rawItem.title) target.title = rawItem.title;
+          if (rawItem.image) target.image = rawItem.image;
+          target.variants = rawItem.variants;
+          target.currency = rawItem.currency || target.currency;
+          saveItem(target);
+          bumped += 1;
+        } else {
+          var item = itemFromApi(rawItem);
+          items.push(item);
+          saveItem(item);
+          added += 1;
+        }
+      });
+
+      if (added || bumped) {
+        saveOrder();
+        renderList();
+        refresh();
+        var failedUrls = (data.errors || []).filter(function (e) { return e.url; }).map(function (e) { return e.url; });
+        urlInput.value = failedUrls.join('\n');
+      }
+
+      showNotices(data.errors || []);
+
+      if (added && bumped) {
+        toast(added + '件追加・' + bumped + '件は数量を増やしました');
+      } else if (added) {
+        toast(added + '件追加しました');
+      } else if (bumped) {
+        toast('すでに入っていたので数量を増やしました');
+      } else if (!(data.errors || []).length) {
+        toast('追加できる商品がありませんでした');
+      }
+    }).catch(function () {
+      showNotices([{ message: '通信に失敗しました。少し時間をおいて試してください。' }]);
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  function selectUrlText() {
+    if (!cartUrlEl) return;
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(cartUrlEl);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) { /* noop */ }
+  }
+
+  function copyCart() {
+    var url = cartUrl();
+    if (!url) return;
+    var done = function () {
+      copyHint.hidden = true;
+      toast('コピーしました！');
+    };
+    var failed = function () {
+      selectUrlText();
+      copyHint.hidden = false;
+      toast('URLを選択しました。長押しでコピーしてください');
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, failed);
+      return;
+    }
+    selectUrlText();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok) { done(); } else { failed(); }
+  }
+
+  /* ---------------- seed & boot ---------------- */
+
+  function seedSample() {
+    var initial = window.initialData || {};
+    var raw = initial.sample || FALLBACK_SAMPLE;
+    var item = itemFromApi(raw);
+    items.push(item);
+    saveItem(item);
+    saveOrder();
+    try { localStorage.setItem(PREFIX + 'seeded', '1'); } catch (e) { /* noop */ }
+  }
+
+  function boot() {
+    var handled = false;
+    var order = lsGet(PREFIX + 'order', null);
+    if (Array.isArray(order)) {
+      handled = true;
+      order.forEach(function (uid) {
+        var item = lsGet(PREFIX + 'item:' + uid, null);
+        if (item && item.variants && item.variants.length) items.push(item);
+      });
+    }
+
+    if (!handled && !lsGet(PREFIX + 'seeded', null)) {
+      seedSample();
+    }
+
+    renderList();
+    refresh();
+
+    addBtn.addEventListener('click', addFromInput);
+    clearBtn.addEventListener('click', function () {
+      urlInput.value = '';
+      showNotices([]);
+      urlInput.focus();
+    });
+    clearAllBtn.addEventListener('click', function () {
+      if (!items.length) return;
+      var backup = items.slice();
+      backup.forEach(function (it) { lsDel(PREFIX + 'item:' + it.uid); });
+      items = [];
+      saveOrder();
+      renderList();
+      refresh();
+      toast('カートをすべて空にしました', '元に戻す', function () {
+        items = backup;
+        items.forEach(saveItem);
+        saveOrder();
+        renderList();
+        refresh();
+        toast('元に戻しました');
+      });
+    });
+    copyBtn.addEventListener('click', copyCart);
+    barCopyBtn.addEventListener('click', copyCart);
+    openCartLink.addEventListener('click', function (e) {
+      if (!cartUrl()) e.preventDefault();
+    });
+    if (autoBuyLink) {
+      autoBuyLink.addEventListener('click', function (e) {
+        if (!cartUrl()) {
+          e.preventDefault();
+          return;
+        }
+        /* 誤爆防止：1回目はボタンを「準備」にするだけ。6秒以内の2回目で開く */
+        if (Date.now() > autoArmedUntil) {
+          e.preventDefault();
+          setAutoArmed(true);
+          toast('もう一度押すと自動購入モードで開きます（6秒以内）', 'やめる', function () {
+            setAutoArmed(false);
+          });
+          return;
+        }
+        /* 2回目：このタブを自動購入モードのURLへ移動 */
+        e.preventDefault();
+        setAutoArmed(false);
+        window.location.href = autoUrl();
+      });
+    }
+
+    urlInput.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        addFromInput();
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<script>
+/* 新しい版のお知らせ（起動時に1回、裏で確認するだけ。操作は止めません） */
+(function () {
+  var bar = document.getElementById('updbar');
+  var txt = document.getElementById('updText');
+  var btn = document.getElementById('updBtn');
+  if (!bar || !txt || !btn) return;
+  var busy = false;
+  var mode = 'check';
+
+  function paint(message, hot) {
+    txt.textContent = message;
+    bar.className = 'updbar' + (hot ? ' has' : '') + (busy ? ' busy' : '');
+    bar.hidden = false;
+  }
+
+  function button(label, next) {
+    btn.textContent = label || '';
+    btn.hidden = !label;
+    btn.disabled = !!busy;
+    mode = next || 'check';
+  }
+
+  function check() {
+    if (busy) return;
+    fetch('/api/update/check', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (busy) return;
+        d = d || {};
+        if (d.ok === false || d.offline) {
+          paint('ℹ️ オフライン（更新の確認はしませんでした）', false);
+          button('');
+          return;
+        }
+        if (d.has_update) {
+          paint('🔄 新しい版 ' + (d.remote_version || '') + ' があります', true);
+          button('今すぐ更新', 'apply');
+          return;
+        }
+        if (d.ext_updated) {
+          paint('🔄 Chrome拡張の新しい版があります', true);
+          button('今すぐ更新', 'apply');
+          return;
+        }
+        if (d.restart_pending) {
+          paint('🔄 更新を反映するには再起動が必要です', true);
+          button('再起動する', 'restart');
+          return;
+        }
+        paint('✅ 最新 ' + (d.local_version || ''), false);
+        button('');
+      })
+      .catch(function () {
+        if (busy) return;
+        paint('ℹ️ 更新の確認ができませんでした', false);
+        button('');
+      });
+  }
+
+  function doApply() {
+    busy = true;
+    btn.disabled = true;
+    paint('更新中…（そのままお待ちください）', true);
+    fetch('/api/update/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        d = d || {};
+        busy = false;
+        if (d.ok === false) {
+          paint('⚠️ 更新できませんでした' + (d.error ? '（' + d.error + '）' : ''), true);
+          button('もう一度', 'apply');
+          return;
+        }
+        if (d.restart_required) {
+          paint('✅ 更新しました。反映のため再起動してください', true);
+          button('再起動する', 'restart');
+          return;
+        }
+        if (d.ext_updated) {
+          paint('✅ 更新しました。chrome://extensions で「更新」を押してください', true);
+          button('');
+          setTimeout(function () { location.reload(); }, 3000);
+          return;
+        }
+        paint('✅ 最新 ' + (d.version || '') + ' に更新しました', false);
+        button('');
+        setTimeout(function () { location.reload(); }, 1200);
+      })
+      .catch(function () {
+        busy = false;
+        paint('⚠️ 更新できませんでした（通信エラー）', true);
+        button('もう一度', 'apply');
+      });
+  }
+
+  function doRestart() {
+    busy = true;
+    paint('再起動しています…（画面が戻るまでお待ちください）', true);
+    btn.hidden = true;
+    fetch('/api/update/restart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    }).catch(function () {});
+    var left = 40;
+    var tick = function () {
+      if (left-- <= 0) {
+        busy = false;
+        paint('⚠️ 画面が戻りません。黒い画面を閉じて、もう一度 start をダブルクリックしてください', true);
+        return;
+      }
+      setTimeout(function () {
+        fetch('/api/health', { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.ok) { location.reload(); } else { tick(); } })
+          .catch(function () { tick(); });
+      }, 1000);
+    };
+    setTimeout(tick, 5000);
+  }
+
+  btn.addEventListener('click', function () {
+    if (busy) return;
+    if (mode === 'restart') { doRestart(); } else { doApply(); }
+  });
+
+  function boot() {
+    check();
+    setTimeout(check, 20000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    setTimeout(boot, 400);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>メロジョイ 12時速購入</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --page:#F0F1ED;
+    --page-tint:#E4E7E0;
+    --card:#FFFFFF;
+    --card-2:#F6F7F3;
+    --ink:#111418;
+    --ink-2:#3C434C;
+    --muted:#7A828C;
+    --line:#DDDfD8;
+    --line-2:#C7CCC3;
+    --chip:#EDEFE9;
+    --accent:#D62B22;
+    --accent-ink:#FFFFFF;
+    --accent-soft:#FBE9E6;
+    --go:#07803E;
+    --go-2:#056331;
+    --go-ink:#FFFFFF;
+    --warn:#F2B300;
+    --shadow:0 1px 0 rgba(0,0,0,.03), 0 16px 28px -24px rgba(17,20,24,.5);
+    --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;
+    --cond:"Barlow Condensed",var(--sans);
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --seg:"DSEG7 Classic","JetBrains Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --page:#070909;
+      --page-tint:#0D1013;
+      --card:#12161A;
+      --card-2:#171C21;
+      --ink:#F3F6F8;
+      --ink-2:#C3CBD4;
+      --muted:#8A95A1;
+      --line:#212830;
+      --line-2:#303A44;
+      --chip:#1A2027;
+      --accent:#FF4B3E;
+      --accent-ink:#1A0705;
+      --accent-soft:#2A1512;
+      --go:#2EE56A;
+      --go-2:#16B855;
+      --go-ink:#04170B;
+      --warn:#FFC93C;
+      --shadow:0 1px 0 rgba(0,0,0,.4), 0 20px 34px -26px #000;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(120% 50% at 100% 0%, var(--page-tint) 0%, transparent 55%),
+      var(--page);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:12px 12px calc(136px + env(safe-area-inset-bottom));
+  }
+  .layout{display:grid;gap:14px;min-width:0}
+  .col{min-width:0;display:grid;gap:14px;align-content:start}
+  @media (min-width:880px){
+    .layout{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:18px;align-items:start}
+    .col-left{position:sticky;top:14px}
+    .wrap{padding:20px 20px calc(120px + env(safe-area-inset-bottom))}
+  }
+
+  /* ---------------- board ---------------- */
+  .board{
+    position:relative;
+    background:linear-gradient(180deg,#141920 0%,#0A0D11 62%,#070A0C 100%);
+    border-radius:18px;
+    padding:0 0 11px;
+    color:#E9EEF4;
+    box-shadow:0 26px 46px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 1px rgba(255,255,255,.05);
+    overflow:hidden;
+    isolation:isolate;
+  }
+  .board::before{
+    content:"";position:absolute;inset:0;z-index:-1;
+    background:radial-gradient(120% 70% at 50% -10%, rgba(255,75,62,.18), transparent 62%);
+    transition:background .4s ease;
+  }
+  .board.is-live::before{background:radial-gradient(120% 70% at 50% -10%, rgba(46,229,106,.24), transparent 62%)}
+  .checker{
+    height:7px;
+    background-image:
+      linear-gradient(45deg,#39424E 25%,transparent 25%,transparent 75%,#39424E 75%),
+      linear-gradient(45deg,#39424E 25%,#12161B 25%,#12161B 75%,#39424E 75%);
+    background-size:14px 14px;
+    background-position:0 0,7px 7px;
+    opacity:.55;
+  }
+  .board-head{display:flex;align-items:baseline;gap:7px;padding:10px 14px 0}
+  .plate{font-family:var(--cond);font-size:15px;font-weight:700;letter-spacing:.16em;color:#F0F4F8}
+  .plate-sub{font-family:var(--cond);font-size:11px;font-weight:600;letter-spacing:.22em;color:#6E7B89}
+  .conn{
+    margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;color:#6E7B89;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%;text-align:right;
+  }
+  .conn.is-warn{color:#FFB020}
+  .conn.is-live{color:#4DEB84}
+
+  .lights{display:flex;gap:9px;justify-content:center;margin:11px 0 7px}
+  .lights i{
+    display:block;width:24px;height:24px;border-radius:50%;
+    background:#161B21;
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.95), inset 0 0 0 1px rgba(255,255,255,.06), 0 1px 0 rgba(255,255,255,.05);
+    transition:background .1s linear, box-shadow .12s ease;
+  }
+  .lights i.on{
+    background:radial-gradient(circle at 50% 34%,#FFB1A8,#E2301F 58%,#7C1710);
+    box-shadow:0 0 16px rgba(255,75,62,.8), inset 0 -2px 6px rgba(0,0,0,.55);
+  }
+  .board.is-live .lights i{
+    background:radial-gradient(circle at 50% 34%,#B7FFD2,#15C258 58%,#075E2A);
+    box-shadow:0 0 18px rgba(46,229,106,.75), inset 0 -2px 6px rgba(0,0,0,.5);
+  }
+  .clock-label{
+    text-align:center;font-family:var(--cond);font-size:10.5px;font-weight:600;
+    letter-spacing:.3em;text-transform:uppercase;color:#788492;
+  }
+  .clock{
+    display:flex;align-items:center;justify-content:center;gap:1px;margin:2px 0 3px;
+    font-family:var(--seg);
+    font-size:clamp(30px,11.6vw,58px);
+    line-height:1.05;letter-spacing:.005em;
+    color:#FF4B3E;
+    text-shadow:0 0 20px rgba(255,75,62,.45);
+    font-variant-numeric:tabular-nums;
+  }
+  .board.is-live .clock{color:#31EB70;text-shadow:0 0 22px rgba(46,229,106,.5)}
+  .board.is-done .clock{color:#5D6A78;text-shadow:none}
+  .board.is-armed .clock{text-shadow:0 0 26px rgba(255,75,62,.8), 0 0 60px rgba(255,75,62,.35)}
+  .colon{display:flex;flex-direction:column;gap:.15em;padding:0 .02em;margin-top:-.06em}
+  .colon i{display:block;width:.07em;height:.07em;border-radius:50%;background:currentColor;opacity:.9}
+  .board-foot{display:flex;align-items:center;gap:8px;padding:3px 14px 0;min-height:26px}
+  .bf-note{font-size:11px;line-height:1.35;color:#8593A1;min-width:0;flex:1}
+  .bf-note b{color:#C6D2DE;font-weight:700}
+  .bf-actions{display:flex;gap:6px;flex:0 0 auto}
+  .mini-btn{
+    font:inherit;font-size:11px;font-weight:700;color:#D5DEE7;text-decoration:none;
+    background:#1B222A;border:1px solid #2B353F;border-radius:7px;padding:5px 9px;cursor:pointer;
+    white-space:nowrap;
+  }
+  .mini-btn:hover{background:#222B34}
+  .mini-btn:active{transform:translateY(1px)}
+  .mini-btn:disabled{opacity:.6}
+
+  /* ---------------- card / checklist ---------------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .check-head{
+    width:100%;display:flex;align-items:center;gap:8px;padding:11px 13px;
+    background:transparent;border:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;
+  }
+  .ch-title{font-size:13px;font-weight:800;letter-spacing:.02em}
+  .ch-progress{
+    font-family:var(--mono);font-size:10.5px;font-weight:700;
+    background:var(--chip);color:var(--ink-2);padding:1px 7px;border-radius:999px;
+  }
+  .ch-progress.is-done{background:var(--go);color:var(--go-ink)}
+  .ch-caret{margin-left:auto;color:var(--muted);font-size:11px;transition:transform .18s ease}
+  .check.is-open .ch-caret{transform:rotate(180deg)}
+  .check-body{display:none;padding:0 12px 12px}
+  .check.is-open .check-body{display:block}
+  .chk{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;
+    border-top:1px dashed var(--line);padding:8px 2px;
+  }
+  .chk:first-child{border-top:0}
+  .chk-btn{
+    display:flex;align-items:center;gap:9px;background:transparent;border:0;padding:0;
+    font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-width:0;
+  }
+  .chk-box{
+    flex:0 0 auto;width:21px;height:21px;border-radius:6px;border:1.6px solid var(--line-2);
+    background:var(--card);display:grid;place-items:center;
+    font-size:12px;font-weight:800;color:transparent;line-height:1;
+    transition:background .12s ease,border-color .12s ease,color .12s ease;
+  }
+  .chk-btn[aria-pressed="true"] .chk-box{background:var(--go);border-color:var(--go);color:var(--go-ink)}
+  .chk-txt{min-width:0}
+  .chk-label{display:block;font-size:12.5px;font-weight:700;line-height:1.35}
+  .chk-btn[aria-pressed="true"] .chk-label{color:var(--muted);text-decoration:line-through}
+  .chk-hint{display:block;font-size:10.5px;color:var(--muted);line-height:1.3;margin-top:1px}
+  .chk-link{
+    font-size:10.5px;font-weight:700;color:var(--accent);text-decoration:none;
+    border:1px solid var(--line-2);border-radius:7px;padding:4px 8px;white-space:nowrap;
+  }
+  .check-note{
+    margin:9px 0 0;font-size:10.5px;line-height:1.5;color:var(--muted);
+    border-top:1px dashed var(--line);padding-top:8px;
+  }
+  .check-foot{display:flex;gap:8px;margin-top:8px}
+  .tiny-btn{
+    font:inherit;font-size:11px;font-weight:700;color:var(--ink-2);background:var(--chip);
+    border:1px solid var(--line-2);border-radius:7px;padding:5px 9px;cursor:pointer;
+    white-space:nowrap;
+  }
+  .tiny-btn:active{transform:translateY(1px)}
+  .tiny-btn[aria-pressed="true"]{background:var(--go);border-color:var(--go);color:var(--go-ink)}
+
+  /* ---------------- my list ---------------- */
+  .mylist{min-width:0}
+  .ml-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 2px 8px}
+  .ml-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:.02em}
+  .pill{
+    font-family:var(--mono);font-size:10.5px;font-weight:700;
+    background:var(--accent-soft);color:var(--accent);padding:1px 8px;border-radius:999px;
+  }
+  .pill.is-on{background:color-mix(in srgb, var(--go) 16%, transparent);color:var(--go-2)}
+  .ml-sub{font-size:10.5px;color:var(--muted)}
+  .ml-btns{margin-left:auto;display:flex;gap:6px}
+  .groups{display:grid;gap:8px}
+  .pgroup{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden;
+    transition:border-color .15s ease;
+  }
+  .pgroup.has-sel{border-color:color-mix(in srgb, var(--go) 52%, var(--line))}
+  .phead{
+    width:100%;display:flex;align-items:center;gap:9px;padding:10px 11px;
+    background:transparent;border:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;
+  }
+  .phead:active{background:var(--card-2)}
+  .bib{
+    flex:0 0 auto;min-width:28px;height:24px;border-radius:7px;padding:0 5px;
+    display:grid;place-items:center;
+    font-family:var(--cond);font-size:14px;font-weight:700;letter-spacing:.05em;
+    background:var(--chip);color:var(--ink-2);
+  }
+  .pgroup.has-sel .bib{background:var(--go);color:var(--go-ink)}
+  .bib.is-add{background:var(--accent-soft);color:var(--accent)}
+  /* 商品写真（マイリストの各商品）。写真が無い/読めないときは箱の絵にして、壊れた画像を出さない。 */
+  .pthumb{
+    flex:0 0 auto;width:44px;height:44px;border-radius:10px;overflow:hidden;
+    background:repeating-linear-gradient(45deg,var(--chip) 0 5px,transparent 5px 10px),var(--card-2);
+    border:1px solid var(--line);display:grid;place-items:center;
+  }
+  .pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .pthumb svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.6;opacity:.75}
+  @media (max-width:379px){
+    .pthumb{width:38px;height:38px;border-radius:9px}
+  }
+  .ptext{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.25}
+  .pname{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pmeta{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .pcount{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--go)}
+  .pcount:empty{display:none}
+  .caret{color:var(--muted);font-size:10px;transition:transform .18s ease;flex:0 0 auto}
+  .pgroup.is-open .caret{transform:rotate(180deg)}
+  .pbody{display:none;padding:0 11px 6px}
+  .pgroup.is-open .pbody{display:block}
+  .vrow{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;
+    border-top:1px dashed var(--line);padding:7px 0;
+  }
+  .vcheck{
+    width:30px;height:30px;border-radius:9px;border:1.6px solid var(--line-2);background:var(--card);
+    display:grid;place-items:center;padding:0;cursor:pointer;flex:0 0 auto;
+    transition:background .12s ease,border-color .12s ease;
+  }
+  .vcheck .tick{font-size:14px;font-weight:800;line-height:1;color:transparent}
+  .vrow.is-sel .vcheck{background:var(--go);border-color:var(--go)}
+  .vrow.is-sel .vcheck .tick{color:var(--go-ink)}
+  .vcheck:active{transform:scale(.94)}
+  .vtxt{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+  .vname{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vsub{display:flex;align-items:center;gap:5px;min-width:0}
+  .vid{font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:-.01em}
+  .vstate{
+    display:none;align-items:center;flex:0 0 auto;
+    font-family:var(--cond);font-size:9.5px;font-weight:700;letter-spacing:.06em;line-height:1;
+    padding:2px 5px;border-radius:4px;white-space:nowrap;
+  }
+  .vrow.is-sel .vstate{display:inline-flex}
+  .vstate.is-on{background:color-mix(in srgb, var(--go) 16%, transparent);color:var(--go-2)}
+  .vstate.is-off{background:var(--chip);color:var(--muted)}
+  .qty{display:none;align-items:center;gap:1px;background:var(--chip);border-radius:9px;padding:2px}
+  .vrow.is-sel .qty{display:inline-flex}
+  .qbtn{
+    width:26px;height:26px;border-radius:7px;border:0;background:var(--card);
+    color:var(--ink);font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;
+    box-shadow:0 1px 2px rgba(0,0,0,.08);
+  }
+  .qbtn:disabled{opacity:.35;box-shadow:none}
+  .qn{min-width:18px;text-align:center;font-family:var(--mono);font-size:12px;font-weight:700}
+  .vdel{
+    width:28px;height:28px;border-radius:8px;border:1px solid var(--line-2);
+    background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;
+  }
+  .vdel:active{background:var(--accent-soft);color:var(--accent)}
+
+  /* ---------------- catalog tools ---------------- */
+  .ml-tools{display:flex;gap:6px;align-items:center;padding:0 2px 8px;min-width:0}
+  .ml-search{
+    flex:1;min-width:0;font:inherit;font-size:12px;color:var(--ink);
+    background:var(--card);border:1px solid var(--line-2);border-radius:9px;
+    padding:7px 10px;-webkit-appearance:none;appearance:none;
+  }
+  .ml-search::placeholder{color:var(--muted)}
+  .search-info{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+  .search-info[hidden]{display:none}
+  .auto-tag{
+    font-family:var(--cond);font-size:9.5px;font-weight:700;letter-spacing:.08em;
+    background:var(--accent-soft);color:var(--accent);padding:1px 5px;border-radius:4px;
+    white-space:nowrap;
+  }
+  .rest-row{display:flex;justify-content:center;padding:2px 0 0}
+  .rest-btn{
+    width:100%;font:inherit;font-size:11.5px;font-weight:800;color:var(--ink-2);
+    background:var(--card);border:1px dashed var(--line-2);border-radius:12px;
+    padding:9px 10px;cursor:pointer;
+  }
+  .rest-btn:active{background:var(--card-2)}
+  .pgroup.is-rest{display:none}
+  .groups.is-all .pgroup.is-rest{display:block}
+  .groups.is-filtering .rest-row{display:none}
+  .pgroup.is-filtered{display:none}
+  .ml-none{
+    margin:2px 0 0;padding:14px 12px;text-align:center;font-size:11.5px;color:var(--muted);
+    border:1px dashed var(--line-2);border-radius:12px;
+  }
+  .ml-none[hidden]{display:none}
+
+  /* ---------------- add box ---------------- */
+  .addbox{margin-top:9px;background:var(--card);border:1px dashed var(--line-2);border-radius:12px}
+  .addhead{
+    width:100%;display:flex;align-items:center;gap:6px;padding:9px 12px;
+    background:transparent;border:0;font:inherit;font-size:12px;font-weight:700;
+    color:var(--ink-2);text-align:left;cursor:pointer;
+  }
+  .addhead .plus{
+    width:18px;height:18px;border-radius:5px;background:var(--chip);color:var(--ink-2);
+    display:grid;place-items:center;font-size:12px;font-weight:800;
+  }
+  .addhead .caret2{margin-left:auto;font-size:10px;color:var(--muted);transition:transform .18s ease}
+  .addbox.is-open .addhead .caret2{transform:rotate(180deg)}
+  .addbody{display:none;padding:0 12px 11px;gap:7px;grid-template-columns:1fr}
+  .addbox.is-open .addbody{display:grid}
+  .add-input{
+    width:100%;font:inherit;font-size:12.5px;color:var(--ink);
+    background:var(--card-2);border:1px solid var(--line-2);border-radius:9px;
+    padding:9px 10px;-webkit-appearance:none;
+  }
+  .add-input::placeholder{color:var(--muted)}
+  .add-btn{
+    font:inherit;font-size:12.5px;font-weight:800;color:var(--ink);
+    background:var(--chip);border:1px solid var(--line-2);border-radius:9px;
+    padding:9px 10px;cursor:pointer;
+  }
+  .add-btn:active{transform:translateY(1px)}
+  .add-btn:disabled{opacity:.5}
+  .add-msg{margin:0;font-size:10.5px;line-height:1.45;color:var(--muted);min-height:0}
+  .add-msg.is-warn{color:var(--accent)}
+
+  /* ---------------- drop list ---------------- */
+  .drop{min-width:0}
+  .drop-head{display:flex;align-items:center;gap:8px;padding:2px 2px 8px}
+  .drop-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:.02em}
+  .drop-sub{margin-left:auto;font-size:10.5px;color:var(--muted);text-align:right}
+  .items{display:grid;gap:10px}
+  .entry{
+    position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:12px;box-shadow:var(--shadow);
+    animation:pop .28s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .entry-top{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+  .rank{font-family:var(--cond);font-size:19px;font-weight:700;line-height:1;color:var(--accent)}
+  .rank::before{content:"#";font-size:10px;vertical-align:2px;opacity:.55}
+  .code{
+    font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.02em;
+    background:var(--chip);color:var(--ink-2);padding:2px 6px;border-radius:5px;
+  }
+  .badge-new{
+    font-family:var(--cond);font-size:10.5px;font-weight:700;letter-spacing:.14em;
+    background:var(--accent);color:var(--accent-ink);padding:2px 5px;border-radius:4px;
+  }
+  .det{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--muted);white-space:nowrap}
+  .entry-main{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;min-width:0}
+  .thumb{
+    width:66px;height:66px;border-radius:11px;overflow:hidden;
+    background:repeating-linear-gradient(45deg,var(--chip) 0 6px,transparent 6px 12px),var(--card-2);
+    border:1px solid var(--line);display:grid;place-items:center;
+  }
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .entry-body{min-width:0}
+  .name{
+    margin:0 0 4px;font-size:14px;font-weight:800;line-height:1.4;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    overflow-wrap:anywhere;
+  }
+  .meta{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .price{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+  .stock{font-size:10px;font-weight:700;letter-spacing:.02em;border-radius:5px;padding:1px 6px;background:var(--chip);color:var(--muted)}
+  .stock.ok{background:color-mix(in srgb, var(--go) 14%, transparent);color:var(--go-2)}
+  .stock.none{background:var(--accent-soft);color:var(--accent)}
+  .vars{margin-top:6px}
+  .var{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;
+    gap:6px;align-items:center;border-top:1px dashed var(--line);padding:7px 0 1px;
+  }
+  .var:first-child{border-top:1px dashed var(--line);margin-top:2px}
+  .pick{
+    width:32px;height:32px;border-radius:8px;border:1.6px solid var(--line-2);background:var(--card);
+    display:grid;place-items:center;padding:0;cursor:pointer;flex:0 0 auto;
+    transition:background .12s ease,border-color .12s ease;
+  }
+  .pick .tick{font-size:14px;font-weight:800;line-height:1;color:transparent}
+  .pick[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+  .pick[aria-pressed="true"] .tick{color:var(--accent-ink)}
+  .pick:active{transform:scale(.95)}
+  .vtext{min-width:0;display:flex;flex-direction:column;line-height:1.3}
+  .vtext .vname{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vtext .vprice{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .addlist{
+    width:32px;height:32px;border-radius:8px;border:1px solid var(--line-2);background:transparent;
+    color:var(--ink-2);font:inherit;font-size:14px;font-weight:800;line-height:1;cursor:pointer;padding:0;
+  }
+  .addlist[aria-pressed="true"]{background:var(--chip);color:var(--go);border-color:color-mix(in srgb, var(--go) 40%, var(--line-2))}
+  .go{
+    display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;text-decoration:none;
+    color:var(--accent-ink);background:var(--accent);border-radius:9px;padding:8px 11px;white-space:nowrap;
+    box-shadow:0 8px 16px -12px rgba(214,43,34,.9);
+  }
+  .go:active{transform:translateY(1px)}
+  .go svg{width:12px;height:12px}
+  .var.is-off .go{background:var(--chip);color:var(--muted);box-shadow:none}
+  .pg{
+    width:32px;height:32px;border-radius:8px;display:grid;place-items:center;
+    border:1px solid var(--line-2);color:var(--ink-2);text-decoration:none;
+  }
+  .pg svg{width:13px;height:13px}
+  .pg:active{background:var(--chip)}
+  .drop-foot{margin:10px 2px 0;font-size:10.5px;line-height:1.6;color:var(--muted)}
+  .empty{
+    text-align:center;padding:24px 16px 28px;border:1px dashed var(--line-2);
+    border-radius:16px;color:var(--muted);
+  }
+  .empty svg{width:66px;height:66px;margin-bottom:8px;opacity:.75}
+  .empty .e1{margin:0 0 3px;font-size:13px;font-weight:800;color:var(--ink-2)}
+  .empty .e2{margin:0;font-size:11.5px;line-height:1.5}
+
+  /* ---------------- bottom bar ---------------- */
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    background:var(--page);
+    background:color-mix(in srgb, var(--page) 88%, transparent);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+  }
+  .bar-inner{max-width:1080px;margin:0 auto;display:grid;gap:6px;min-width:0}
+  @media (min-width:880px){
+    .bar-inner{grid-template-columns:minmax(0,1fr) 330px;align-items:center;gap:14px}
+  }
+  .bar-info{display:flex;align-items:baseline;gap:8px;min-width:0;overflow:hidden}
+  .bar-left{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .bar-live{
+    display:flex;align-items:center;gap:5px;min-width:0;
+    font-size:10.5px;font-weight:700;line-height:1.35;color:var(--ink-2);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .bar-live[hidden]{display:none}
+  .bar-live::before{
+    content:"";flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--muted);
+  }
+  .bar-live.is-ok{color:var(--go-2)}
+  .bar-live.is-ok::before{background:var(--go);box-shadow:0 0 0 3px color-mix(in srgb, var(--go) 22%, transparent)}
+  .bar-live.is-warn{color:var(--accent)}
+  .bar-live.is-warn::before{background:var(--accent)}
+  .bar-live.is-pre{color:var(--muted)}
+  .bar-count{font-family:var(--mono);font-size:13px;font-weight:700;white-space:nowrap}
+  .bar-total{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
+  .bar-hint{
+    margin-left:auto;min-width:0;font-size:10.5px;color:var(--muted);text-align:right;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .start{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    min-height:58px;border-radius:14px;text-decoration:none;
+    background:linear-gradient(180deg, color-mix(in srgb, var(--go) 92%, #fff) 0%, var(--go) 42%, var(--go-2) 100%);
+    color:var(--go-ink);
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 14px 26px -16px rgba(5,99,49,.95), inset 0 1px 0 rgba(255,255,255,.28);
+    transition:transform .1s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .start:active{transform:translateY(1px)}
+  .start-main{
+    font-family:var(--cond);font-size:20px;font-weight:700;letter-spacing:.09em;line-height:1.15;
+  }
+  .start-sub{font-family:var(--mono);font-size:10px;letter-spacing:.02em;opacity:.9;line-height:1.2}
+  /* PC用：キーボードでも押せることの小さなヒント（マウスのある広い画面だけ） */
+  .start-key{
+    display:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;
+    opacity:.78;line-height:1.2;margin-top:1px;
+  }
+  @media (min-width:880px) and (hover:hover) and (pointer:fine){
+    .start-key{display:block}
+  }
+  .start.is-off{
+    background:var(--line-2);color:var(--muted);box-shadow:none;border-color:transparent;
+    pointer-events:none;
+  }
+  .start.is-off .start-main{color:var(--muted)}
+  .start.is-off .start-key{display:none}
+  .start.is-live{animation:breathe 1.8s ease-in-out infinite}
+  @keyframes breathe{
+    0%,100%{box-shadow:0 14px 26px -16px rgba(5,99,49,.95), inset 0 1px 0 rgba(255,255,255,.28)}
+    50%{box-shadow:0 18px 34px -14px rgba(5,99,49,1), inset 0 1px 0 rgba(255,255,255,.34), 0 0 0 4px color-mix(in srgb, var(--go) 24%, transparent)}
+  }
+  .start.is-armed{animation:armed 1s steps(2,end) infinite}
+  @keyframes armed{
+    0%{filter:none}
+    50%{filter:brightness(1.18) saturate(1.15)}
+  }
+
+  /* ---------------- sheet ---------------- */
+  .sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .sheet[hidden]{display:none}
+  .scrim{position:absolute;inset:0;background:rgba(4,6,8,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .panel{
+    position:relative;width:100%;max-width:640px;max-height:82vh;
+    display:flex;flex-direction:column;background:var(--card);
+    border-radius:18px 18px 0 0;border-top:1px solid var(--line);
+    box-shadow:0 -20px 50px -20px rgba(0,0,0,.5);
+    padding:12px 14px calc(14px + env(safe-area-inset-bottom));
+    animation:up .22s ease;
+  }
+  @keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+  .panel-head{display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .panel-head b{font-size:13px;font-weight:800}
+  .panel-head .x{
+    margin-left:auto;font:inherit;font-size:12px;font-weight:700;color:var(--ink-2);
+    background:var(--chip);border:1px solid var(--line-2);border-radius:8px;padding:5px 10px;cursor:pointer;
+  }
+  .urlbox{
+    margin-top:9px;font-family:var(--mono);font-size:10.5px;line-height:1.6;color:var(--ink-2);
+    background:var(--card-2);border:1px dashed var(--line-2);border-radius:10px;
+    padding:8px 9px;word-break:break-all;max-height:120px;overflow:auto;
+    user-select:all;-webkit-user-select:all;
+  }
+  .panel-actions{display:flex;gap:8px;margin-top:9px}
+  .copy{
+    flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    font:inherit;font-size:12.5px;font-weight:800;color:var(--ink);background:var(--card-2);
+    border:1px solid var(--line-2);border-radius:10px;padding:10px;cursor:pointer;
+  }
+  .copy:disabled{opacity:.45;cursor:default}
+  .copy svg{width:14px;height:14px}
+  .hint{margin:7px 0 0;font-size:10.5px;color:var(--muted);line-height:1.5}
+
+  /* ---------------- toast ---------------- */
+  .toast{
+    position:fixed;left:50%;z-index:60;bottom:calc(120px + env(safe-area-inset-bottom));
+    transform:translate(-50%,10px);max-width:calc(100% - 28px);
+    background:#0E1216;color:#F2F6F9;border:1px solid #2A333D;
+    font-size:12px;font-weight:700;padding:9px 15px;border-radius:999px;
+    box-shadow:0 16px 30px -14px rgba(0,0,0,.7);
+    opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.is-flash{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+  /* ---------------- wide (PC) ---------------- */
+  /* 画面が広いときはマイリストを2カラムにして、1画面で見渡せる商品を増やす。
+     狭い画面（ノートPCの小さいウィンドウ・スマホ）は今までどおり1カラム。 */
+  @media (min-width:1180px){
+    .wrap{max-width:1240px}
+    .bar-inner{max-width:1240px}
+    .groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+    .groups > .rest-row{grid-column:1 / -1}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important}
+  }
+  /* 更新バー（画面上部・小さく目立たない） */
+  .updbar{
+    display:flex;align-items:center;justify-content:flex-end;gap:8px;
+    min-height:22px;margin:0 0 6px;font-size:12px;line-height:1.4;
+    color:var(--muted);
+  }
+  .updbar[hidden]{display:none}
+  .updbar.has{color:var(--accent)}
+  .updbar-btn{
+    font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+  }
+  .updbar-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .updbar-btn[hidden]{display:none}
+  .updbar.busy .updbar-btn{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+<div class="updbar" id="updbar" hidden>
+  <span id="updText">更新を確認中…</span>
+  <button class="updbar-btn" id="updBtn" type="button" hidden>今すぐ更新</button>
+</div>
+
+  <div class="layout">
+
+    <div class="col col-left">
+      <section class="board" id="board">
+        <div class="checker" aria-hidden="true"></div>
+        <div class="board-head">
+          <span class="plate">MELLOJOY</span>
+          <span class="plate-sub">RACE CONTROL</span>
+          <span class="conn" id="conn">接続中…</span>
+        </div>
+        <div class="lights" id="lights" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="clock-label" id="clockLabel">START IN / スタートまで</div>
+        <div class="clock" id="clock" role="timer" aria-live="off">
+          <span id="c0">0</span><span id="c1">0</span>
+          <span class="colon"><i></i><i></i></span>
+          <span id="c2">0</span><span id="c3">0</span>
+          <span class="colon"><i></i><i></i></span>
+          <span id="c4">0</span><span id="c5">0</span>
+        </div>
+        <div class="board-foot">
+          <span class="bf-note" id="boardNote">本日 <b>12:00:00</b> にスタート</span>
+          <div class="bf-actions">
+            <a class="mini-btn" id="loginLink" href="https://www.mellojoyjapan.com/account" target="_blank" rel="noopener">ログイン</a>
+            <button class="mini-btn" id="refreshBtn" type="button">今すぐ確認</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card check is-open" id="checkCard">
+        <button class="check-head" id="checkToggle" type="button" aria-expanded="true">
+          <span class="ch-title">スタート前チェック</span>
+          <span class="ch-progress" id="checkProgress">0/3</span>
+          <span class="ch-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="check-body" id="checkBody">
+          <ul id="checkList" style="list-style:none;margin:0;padding:0"></ul>
+          <p class="check-note">スタートを押すと<b>購入手続きに直行</b>します。ログインしていないとログイン画面が出るので、先に①を済ませておいてください。PayPalは停止中のためカードが必要です。</p>
+          <div class="check-foot">
+            <button class="tiny-btn" id="wakeBtn" type="button" hidden aria-pressed="false">画面を消さない</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col col-right">
+      <section class="mylist">
+        <div class="ml-head">
+          <h2>マイリスト</h2>
+          <span class="pill" id="listCount">0点</span>
+          <span class="ml-sub" id="listSub">チェックは明日も残ります</span>
+          <div class="ml-btns">
+            <button class="tiny-btn" id="urlBtn" type="button">URL</button>
+            <button class="tiny-btn" id="clearSelect" type="button">全部はずす</button>
+          </div>
+        </div>
+        <div class="ml-tools">
+          <input class="ml-search" id="listSearch" type="search" autocomplete="off"
+                 autocapitalize="off" spellcheck="false" placeholder="型番・商品名で絞り込み">
+          <button class="tiny-btn" id="selOnlyBtn" type="button" aria-pressed="false">選択中だけ</button>
+          <span class="search-info" id="searchInfo" hidden></span>
+        </div>
+        <div class="groups" id="listGroups"></div>
+        <p class="ml-none" id="listNone" hidden>見つかりませんでした</p>
+
+        <div class="addbox" id="addBox">
+          <button class="addhead" id="addToggle" type="button" aria-expanded="false">
+            <span class="plus" aria-hidden="true">＋</span>
+            variant ID で追加（新作・漏れ用）
+            <span class="caret2" aria-hidden="true">▾</span>
+          </button>
+          <div class="addbody">
+            <input class="add-input" id="addInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   placeholder="variant ID / 商品URL / cart/ID:1">
+            <input class="add-input" id="addMemo" type="text" autocomplete="off" placeholder="メモ（任意）">
+            <button class="add-btn" id="addBtn" type="button">マイリストに追加</button>
+            <p class="add-msg" id="addMsg">今は非公開の商品は名前が取れません。IDだけで追加できます。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="drop">
+        <div class="drop-head">
+          <h2>新着</h2>
+          <span class="pill" id="countPill">0点</span>
+          <span class="drop-sub" id="dropSub">12:00 に自動で並びます</span>
+        </div>
+        <div id="items" class="items"></div>
+        <div id="empty" class="empty">
+          <svg viewBox="0 0 80 80" aria-hidden="true">
+            <path d="M12 22v-6h56v6" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M16 22v42M64 22v42" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M22 30h36M22 40h36M22 50h36" stroke="currentColor" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round" opacity=".55"/>
+            <circle cx="40" cy="66" r="3" fill="currentColor" opacity=".5"/>
+          </svg>
+          <p class="e1" id="emptyTitle">まだ新着はありません</p>
+          <p class="e2" id="emptyText">12:00 になると、出た瞬間の商品がここに並びます。</p>
+        </div>
+        <p class="drop-foot">新着は「完全な新商品」用です。いつもの商品はマイリストから。在庫と価格は検出時点のもの、注文の確定はストアで行ってください。</p>
+      </section>
+    </div>
+
+  </div>
+</main>
+
+<div class="bar">
+  <div class="bar-inner">
+    <div class="bar-left">
+      <div class="bar-info">
+        <span class="bar-count" id="barCount">0点</span>
+        <span class="bar-total" id="barTotal">¥0</span>
+        <span class="bar-hint" id="barHint">下のリストから選ぶと押せます</span>
+      </div>
+      <div class="bar-live" id="barLive" hidden></div>
+    </div>
+    <a class="start is-off" id="startBtn" href="https://www.mellojoyjapan.com/cart/" target="_blank" rel="noopener" aria-disabled="true">
+      <span class="start-main" id="startMain">商品を選んでください</span>
+      <span class="start-sub" id="startSub">マイリストにチェック</span>
+      <span class="start-key" id="startKey">Space でも押せます</span>
+    </a>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="scrim" id="scrim"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="カートURL">
+    <div class="panel-head">
+      <b>カートURL</b>
+      <span class="pill" id="sheetCount">0点</span>
+      <button class="x" id="sheetClose" type="button">閉じる</button>
+    </div>
+    <div class="urlbox" id="cartUrl">まだ何も選んでいません</div>
+    <div class="panel-actions">
+      <button class="copy" id="copyBtn" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H16"/></svg>
+        URLをコピー
+      </button>
+      <button class="copy" id="clearAll" type="button">全部はずす</button>
+    </div>
+    <p class="hint">スタートで開くと、Chrome拡張「自動購入サポート」がONになり、エラーページの自動更新と支払いボタン1回の押下まで進みます（拡張が無いときは普通のカートURLとして開きます）。押す前にカートの内容と金額を確認してください。</p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<template id="tplItem">
+  <article class="entry">
+    <div class="entry-top">
+      <span class="rank"></span>
+      <span class="code"></span>
+      <span class="badge-new">NEW</span>
+      <span class="det"></span>
+    </div>
+    <div class="entry-main">
+      <div class="thumb"><img alt="" loading="lazy" decoding="async"></div>
+      <div class="entry-body">
+        <h3 class="name"></h3>
+        <div class="meta">
+          <span class="price"></span>
+          <span class="stock"></span>
+        </div>
+      </div>
+    </div>
+    <div class="vars"></div>
+  </article>
+</template>
+
+<template id="tplVar">
+  <div class="var">
+    <button class="pick" type="button" aria-pressed="false" aria-label="選択"><span class="tick">✓</span></button>
+    <div class="vtext"><span class="vname"></span><span class="vprice"></span></div>
+    <button class="addlist" type="button" aria-label="マイリストに追加" aria-pressed="false">＋</button>
+    <a class="go" href="https://www.mellojoyjapan.com/cart/0:1" target="_blank" rel="noopener">カートへ<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+    <a class="pg" href="https://www.mellojoyjapan.com/" target="_blank" rel="noopener" aria-label="商品ページを開く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg></a>
+  </div>
+</template>
+
+<template id="tplCheck">
+  <li class="chk">
+    <button class="chk-btn" type="button" aria-pressed="false">
+      <span class="chk-box" aria-hidden="true">✓</span>
+      <span class="chk-txt"><span class="chk-label"></span><span class="chk-hint"></span></span>
+    </button>
+    <a class="chk-link" href="https://www.mellojoyjapan.com/account" target="_blank" rel="noopener">開く</a>
+  </li>
+</template>
+
+<script>
+(function () {
+  'use strict';
+
+  var PREFIX = 'mj:v1:';
+  var CART = 'https://www.mellojoyjapan.com/cart/';
+  var STORE = 'https://www.mellojoyjapan.com';
+  var LIVE_SPAN = 30 * 60 * 1000;      // 12:00 から 30分は「販売中」
+  var AUTO_HASH = '#pickle_auto=1';    // Chrome拡張「自動購入サポート」に自動モードを伝えるしるし
+
+  /* スタートで開くURLには、末尾に自動モードのしるしを付ける。
+     拡張が入っていなければ、ただのカートURLとして普通に開くだけ。 */
+  function autoUrl(url) {
+    if (!url) return url;
+    if (url.indexOf('pickle_auto=1') >= 0) return url;
+    return url + AUTO_HASH;
+  }
+  var MAX_QTY = 20;
+
+  /* マイリストの商品はバックエンドのカタログ（api/state の catalog）から描く。
+     最初の22商品（source=seed）はサーバー側の SEED_CATALOG にあり、
+     一覧にない商品が販売されると products.json から自動で入る（source=auto）。
+     variant ID は商品作成時に固定なので、非公開→再公開でも変わらない。 */
+
+  var CFG = {
+    store: STORE,
+    account: STORE + '/account',
+    checklist: [
+      { key: 'shoppay', label: 'Shop（Shop Pay）でログイン',
+        hint: '住所もカードも出てきて支払いはほぼ1タップ。PayPalは停止中',
+        url: STORE + '/account' },
+      { key: 'address', label: '住所を入れておく',
+        hint: 'Shop Pay に入れておけば入力いらず', url: STORE + '/account' },
+      { key: 'payment', label: '支払い方法（カード）',
+        hint: 'Shop Pay にカードを1枚登録', url: STORE + '/account' }
+    ]
+  };
+  var init = window.initialData || {};
+  if (init.store) CFG.store = init.store;
+  if (init.account_url) CFG.account = init.account_url;
+  if (Array.isArray(init.checklist) && init.checklist.length) CFG.checklist = init.checklist;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var board = $('board'), connEl = $('conn'), clockEl = $('clock'),
+      clockLabel = $('clockLabel'), boardNote = $('boardNote'),
+      lightsEl = $('lights'), itemsEl = $('items'), emptyEl = $('empty'),
+      countPill = $('countPill'), dropSub = $('dropSub'),
+      barCount = $('barCount'), barTotal = $('barTotal'), barHint = $('barHint'),
+      barLive = $('barLive'),
+      startBtn = $('startBtn'), startMain = $('startMain'), startSub = $('startSub'),
+      sheet = $('sheet'), cartUrlEl = $('cartUrl'), copyBtn = $('copyBtn'),
+      clearAllBtn = $('clearAll'), sheetCount = $('sheetCount'), toastEl = $('toast'),
+      checkCard = $('checkCard'), checkToggle = $('checkToggle'),
+      checkListEl = $('checkList'), checkProgress = $('checkProgress'),
+      refreshBtn = $('refreshBtn'), wakeBtn = $('wakeBtn'),
+      listGroups = $('listGroups'), listCount = $('listCount'), listSub = $('listSub'),
+      clearSelectBtn = $('clearSelect'), listSearch = $('listSearch'),
+      selOnlyBtn = $('selOnlyBtn'), searchInfo = $('searchInfo'), listNone = $('listNone'),
+      addBox = $('addBox'), addToggle = $('addToggle'), addInput = $('addInput'),
+      addMemo = $('addMemo'), addBtn = $('addBtn'), addMsg = $('addMsg');
+
+  var S = {
+    offset: 0,            // サーバー時刻との差（ms）
+    cal: false,           // 時計合わせが済んだか
+    bootTs: Date.now(),
+    items: [],
+    today: '',
+    knownIds: null,
+    lastSig: '',
+    lastFetchTs: 0,
+    upstream: '',
+    throttleUntil: 0,
+    live: false,
+    lastMode: '',
+    inFlight: false,
+    audio: null,
+    wake: null,
+    sel: {},              // {variant_id: qty}
+    added: [],            // 追加した variant
+    meta: {},             // {variant_id: {name, code, price, vtitle}}
+    order: [],            // 表示順の variant_id
+    open: {},             // グループの開閉
+    cartUrl: '',
+    pressed: 0,
+    adding: false,
+    liveSet: null,        // {variant_id:1} いま出品中の variant（api/state から）
+    liveAt: 0,            // それを受け取った時刻（Date.now()）
+    liveAgeMs: null,      // 受け取った時点での鮮度（ms）
+    liveMsgKey: '',       // 下部の表示を書き換えたかの判定用
+    catalog: [],          // api/state の catalog（last_seen の新しい順）
+    catVids: {},          // {variant_id: 商品}
+    catSig: '',           // 描き直しの判定用
+    query: '',            // 検索文字（型番・商品名の部分一致）
+    selOnly: false,       // 「選択中だけ表示」
+    allOpen: false,       // 「すべての商品」を開いているか
+    restN: 0,
+    restBtn: null,
+    fold: false
+  };
+
+  /* ------------------------------------------------ storage */
+
+  function lsGet(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  function lsDel(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
+
+  function preKey(vid) { return PREFIX + 'pre:' + vid; }
+  function addKey(vid) { return PREFIX + 'add:' + vid; }
+
+  /* 前回のカタログはこの端末の sessionStorage にだけ置いておく。
+     （保存値＝みんなで共有する localStorage には書かない。開いた瞬間に前回の一覧が
+     出て、api/state が返ったら差し替わる。） */
+  var CAT_CACHE = PREFIX + 'cat';
+
+  function loadCatCache() {
+    try {
+      var raw = sessionStorage.getItem(CAT_CACHE);
+      if (!raw) return null;
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : null;
+    } catch (e) { return null; }
+  }
+
+  function saveCatCache(cat) {
+    try { sessionStorage.setItem(CAT_CACHE, JSON.stringify(cat)); } catch (e) {}
+  }
+
+  function loadSel() {
+    var out = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(PREFIX + 'pre:') !== 0) continue;
+        var v = Number(lsGet(k, 0));
+        if (v >= 1) out[k.slice((PREFIX + 'pre:').length)] = Math.min(MAX_QTY, Math.floor(v));
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  function loadAdded() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(PREFIX + 'add:') !== 0) continue;
+        var o = lsGet(k, null);
+        if (o && o.vid) out.push(o);
+      }
+    } catch (e) {}
+    out.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+    return out;
+  }
+
+  function rebuildCatIndex() {
+    var map = {};
+    S.catalog.forEach(function (p) {
+      (p.variants || []).forEach(function (v) {
+        if (v && v.id) map[String(v.id)] = p;
+      });
+    });
+    S.catVids = map;
+  }
+
+  function inCatalog(vid) { return !!S.catVids[String(vid)]; }
+
+  function hasAdded(vid) { return !!lsGet(addKey(vid), null); }
+
+  function initOnce() {
+    if (lsGet(PREFIX + 'init', null)) return;
+    // 前の版の選択（mj:v1:pick:*）とログインチェックを引き継ぐ
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(PREFIX + 'pick:') !== 0) continue;
+        var o = lsGet(k, null);
+        if (!o || !o.vid) continue;
+        if (!lsGet(preKey(o.vid), null)) lsSet(preKey(o.vid), Math.min(MAX_QTY, Math.max(1, Number(o.qty) || 1)));
+        if (!inCatalog(o.vid) && !lsGet(addKey(o.vid), null)) {
+          lsSet(addKey(o.vid), {
+            vid: o.vid, ts: o.t || Date.now(),
+            name: o.name || '名前未設定', code: o.code || '',
+            price: Number(o.price) || 0, vtitle: o.vtitle || ''
+          });
+        }
+      }
+    } catch (e) {}
+    if (lsGet(PREFIX + 'check:login', null) && !lsGet(PREFIX + 'check:shoppay', null)) {
+      lsSet(PREFIX + 'check:shoppay', '1');
+    }
+    lsSet(PREFIX + 'init', 1);
+  }
+
+  /* ------------------------------------------------ helpers */
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function yen(n) {
+    var v = Number(n) || 0;
+    return '¥' + v.toLocaleString('ja-JP');
+  }
+  function setText(el, s) { if (el && el.textContent !== s) el.textContent = s; }
+
+  function jstParts(ms) {
+    var d = new Date(ms + 9 * 3600 * 1000);
+    return {
+      y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate(),
+      h: d.getUTCHours(), mi: d.getUTCMinutes(), s: d.getUTCSeconds()
+    };
+  }
+  function nowMs() { return Date.now() + S.offset; }
+  function noonOf(p) { return Date.UTC(p.y, p.mo, p.d, 3, 0, 0); }  // 今日 12:00 JST
+
+  function hms(ms) {
+    var t = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.min(99, Math.floor(t / 3600));
+    return pad(h) + ':' + pad(Math.floor((t % 3600) / 60)) + ':' + pad(t % 60);
+  }
+
+  var TOAST_T = null;
+  function toast(msg, flash) {
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('is-flash', !!flash);
+    toastEl.classList.add('show');
+    clearTimeout(TOAST_T);
+    TOAST_T = setTimeout(function () { toastEl.classList.remove('show'); }, flash ? 4200 : 2200);
+  }
+
+  function unlockAudio() {
+    if (S.audio) {
+      if (S.audio.state === 'suspended') S.audio.resume();
+      return;
+    }
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) S.audio = new Ctx();
+    } catch (e) { S.audio = null; }
+  }
+
+  function beep() {
+    var ac = S.audio;
+    if (!ac || ac.state !== 'running') return;
+    try {
+      var t = ac.currentTime;
+      [0, 0.14].forEach(function (delay, i) {
+        var osc = ac.createOscillator();
+        var gain = ac.createGain();
+        osc.type = 'square';
+        osc.frequency.value = i === 0 ? 880 : 1320;
+        gain.gain.setValueAtTime(0.0001, t + delay);
+        gain.gain.exponentialRampToValueAtTime(0.16, t + delay + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + delay + 0.1);
+        osc.connect(gain); gain.connect(ac.destination);
+        osc.start(t + delay); osc.stop(t + delay + 0.12);
+      });
+    } catch (e) {}
+  }
+
+  function announce(fresh) {
+    try { if (navigator.vibrate) navigator.vibrate([120, 70, 180]); } catch (e) {}
+    beep();
+    toast('新着 ' + fresh + '点！', true);
+  }
+
+  /* ------------------------------------------------ my list */
+
+  /* 商品写真。url が無い/読めないときは、壊れた画像ではなく箱の絵を出す。 */
+  var PH_BOX = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M3.6 8.4h16.8v11.2H3.6z" stroke-linejoin="round"/>' +
+    '<path d="M3.6 8.4 12 3.4l8.4 5" stroke-linejoin="round"/>' +
+    '<path d="M12 3.4v5"/></svg>';
+
+  function pthumbEmpty(el, code) {
+    el.classList.add('is-empty');
+    el.innerHTML = PH_BOX;
+    el.title = (code ? code + '：' : '') + '写真なし';
+  }
+
+  function buildPthumb(url, code) {
+    var el = document.createElement('span');
+    el.className = 'pthumb';
+    if (!url) { pthumbEmpty(el, code); return el; }
+    var im = document.createElement('img');
+    im.loading = 'lazy';
+    im.decoding = 'async';
+    im.alt = '';
+    im.addEventListener('error', function () {
+      if (im.parentNode) im.parentNode.removeChild(im);
+      pthumbEmpty(el, code);
+    });
+    im.src = url;
+    el.appendChild(im);
+    return el;
+  }
+
+  function buildGroup(p, num, vars, isAdded) {
+    var selN = 0;
+    vars.forEach(function (v) { if (S.sel[v.id]) selN++; });
+
+    var g = document.createElement('article');
+    g.className = 'pgroup' + (selN ? ' has-sel' : '');
+    g.dataset.key = p.key;
+    g.dataset.q = ((p.code || '') + ' ' + (p.name || '')).toLowerCase();
+    var open = (S.open[p.key] !== undefined) ? S.open[p.key] : (selN > 0 || vars.length === 1);
+    g.classList.toggle('is-open', !!open);
+
+    var head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'phead';
+    head.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+    var bib = document.createElement('span');
+    bib.className = 'bib' + (isAdded ? ' is-add' : '');
+    bib.textContent = isAdded ? '＋' : pad(num);
+    head.appendChild(bib);
+
+    head.appendChild(buildPthumb(p.image_url, p.code));
+
+    var txt = document.createElement('span');
+    txt.className = 'ptext';
+    var nm = document.createElement('span');
+    nm.className = 'pname';
+    nm.textContent = p.name || '名前未設定';
+    txt.appendChild(nm);
+    var mt = document.createElement('span');
+    mt.className = 'pmeta';
+    var metaTxt = [p.code || '', p.price ? yen(p.price) : ''].filter(Boolean).join(' ・ ');
+    mt.textContent = metaTxt ? metaTxt + ' ' : '';
+    if (p.source === 'auto') {
+      var tag = document.createElement('span');
+      tag.className = 'auto-tag';
+      tag.textContent = '自動追加';
+      tag.title = 'products.json から自動でマイリストに入りました';
+      mt.appendChild(tag);
+    }
+    txt.appendChild(mt);
+    head.appendChild(txt);
+
+    var cnt = document.createElement('span');
+    cnt.className = 'pcount';
+    cnt.textContent = selN ? selN + '/' + vars.length : '';
+    head.appendChild(cnt);
+
+    var car = document.createElement('span');
+    car.className = 'caret';
+    car.textContent = '▾';
+    car.setAttribute('aria-hidden', 'true');
+    head.appendChild(car);
+
+    head.addEventListener('click', function () {
+      var nowOpen = !g.classList.contains('is-open');
+      g.classList.toggle('is-open', nowOpen);
+      head.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+      S.open[p.key] = nowOpen;
+    });
+    g.appendChild(head);
+
+    var body = document.createElement('div');
+    body.className = 'pbody';
+    vars.forEach(function (v) { body.appendChild(buildRow(v, isAdded)); });
+    g.appendChild(body);
+    return g;
+  }
+
+  function buildRow(v, isAdded) {
+    var row = document.createElement('div');
+    row.className = 'vrow';
+    row.dataset.vid = v.id;
+
+    var chk = document.createElement('button');
+    chk.type = 'button';
+    chk.className = 'vcheck';
+    chk.setAttribute('aria-label', '選択');
+    var tick = document.createElement('span');
+    tick.className = 'tick';
+    tick.textContent = '✓';
+    chk.appendChild(tick);
+    chk.addEventListener('click', function () { toggleSel(v.id); });
+    row.appendChild(chk);
+
+    var txt = document.createElement('span');
+    txt.className = 'vtxt';
+    var vn = document.createElement('span');
+    vn.className = 'vname';
+    vn.textContent = v.t || '1ボックス';
+    txt.appendChild(vn);
+    var sub = document.createElement('span');
+    sub.className = 'vsub';
+    var idEl = document.createElement('span');
+    idEl.className = 'vid';
+    idEl.textContent = v.id;
+    sub.appendChild(idEl);
+    var stEl = document.createElement('span');
+    stEl.className = 'vstate';
+    sub.appendChild(stEl);
+    txt.appendChild(sub);
+    row._st = stEl;
+    row.appendChild(txt);
+
+    var qty = document.createElement('div');
+    qty.className = 'qty';
+    var minus = document.createElement('button');
+    minus.type = 'button'; minus.className = 'qbtn'; minus.textContent = '−';
+    minus.setAttribute('aria-label', '数量を減らす');
+    var qn = document.createElement('span');
+    qn.className = 'qn'; qn.textContent = '1';
+    var plus = document.createElement('button');
+    plus.type = 'button'; plus.className = 'qbtn'; plus.textContent = '＋';
+    plus.setAttribute('aria-label', '数量を増やす');
+    minus.addEventListener('click', function (e) { e.stopPropagation(); bumpQty(v.id, -1); });
+    plus.addEventListener('click', function (e) { e.stopPropagation(); bumpQty(v.id, 1); });
+    qty.appendChild(minus); qty.appendChild(qn); qty.appendChild(plus);
+    row.appendChild(qty);
+
+    if (isAdded) {
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'vdel'; del.textContent = '×';
+      del.setAttribute('aria-label', 'マイリストから削除');
+      del.addEventListener('click', function (e) { e.stopPropagation(); removeAdded(v.id); });
+      row.appendChild(del);
+    } else {
+      var spacer = document.createElement('span');
+      spacer.setAttribute('aria-hidden', 'true');
+      row.appendChild(spacer);
+    }
+    return row;
+  }
+
+  /* 既定で見せる自動追加の範囲（直近14日・最大8件）。
+     商品が多くなったときだけ、選択中＋直近の自動追加以外をたたむ。 */
+  var RECENT_AUTO_SEC = 14 * 86400;
+  var RECENT_AUTO_MAX = 8;
+  var FOLD_OVER = 18;
+
+  function entryNode(e) {
+    var g = buildGroup(e.p, e.num, e.vars, e.added);
+    g._recent = !!(e.recent || e.added);   // 自分で追加した商品は常に見せる
+    if (e.rest) g.classList.add('is-rest');
+    return g;
+  }
+
+  /* 選択が変わったら「たたむ/見せる」を選び直す（選んだ商品は必ず見える）。 */
+  function refreshRest() {
+    var gs = listGroups.querySelectorAll('.pgroup');
+    var restN = 0;
+    for (var i = 0; i < gs.length; i++) {
+      var g = gs[i];
+      var rows = g.querySelectorAll('.vrow');
+      var selN = 0;
+      for (var j = 0; j < rows.length; j++) if (S.sel[rows[j].dataset.vid]) selN++;
+      var rest = !(selN > 0 || g._recent);
+      if (!S.fold) rest = false;
+      g.classList.toggle('is-rest', rest);
+      if (rest) restN++;
+    }
+    S.restN = restN;
+    if (S.restBtn) {
+      S.restBtn.textContent = S.allOpen
+        ? 'すべての商品をたたむ'
+        : 'すべての商品を見る（' + restN + '）';
+    }
+  }
+
+  function toggleAll() {
+    S.allOpen = !S.allOpen;
+    listGroups.classList.toggle('is-all', !!S.allOpen || !!S.query || S.selOnly);
+    if (S.restBtn) {
+      S.restBtn.setAttribute('aria-expanded', S.allOpen ? 'true' : 'false');
+      S.restBtn.textContent = S.allOpen
+        ? 'すべての商品をたたむ'
+        : 'すべての商品を見る（' + S.restN + '）';
+    }
+  }
+
+  function applyFilter() {
+    var q = (S.query || '').toLowerCase();
+    var on = !!q || S.selOnly;
+    var groups = listGroups.querySelectorAll('.pgroup');
+    var hits = 0;
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i];
+      var rows = g.querySelectorAll('.vrow');
+      var selN = 0;
+      for (var j = 0; j < rows.length; j++) if (S.sel[rows[j].dataset.vid]) selN++;
+      var okQ = !q || (g.dataset.q || '').indexOf(q) >= 0;
+      var okS = !S.selOnly || selN > 0;
+      var show = okQ && okS;
+      g.classList.toggle('is-filtered', !show);
+      if (show) hits++;
+    }
+    listGroups.classList.toggle('is-all', !!S.allOpen || on);
+    listGroups.classList.toggle('is-filtering', on);
+    if (searchInfo) {
+      searchInfo.hidden = !on;
+      searchInfo.textContent = on ? hits + '件' : '';
+    }
+    if (listNone) listNone.hidden = !(on && hits === 0);
+  }
+
+  function renderList() {
+    listGroups.replaceChildren();
+    S.meta = {};
+    S.order = [];
+    S.restBtn = null;
+
+    var entries = [];
+
+    // ユーザーが自分で追加したもの（カタログにある variant はカタログ側で出す）
+    S.added.forEach(function (a) {
+      if (inCatalog(a.vid)) return;
+      var p = {
+        key: 'add:' + a.vid,
+        code: a.code || '',
+        name: a.name || '名前未設定',
+        price: Number(a.price) || 0,
+        image_url: a.image_url || '',
+        source: 'user'
+      };
+      var v = { id: a.vid, t: a.vtitle || '1ボックス' };
+      S.meta[a.vid] = {
+        name: p.name, vtitle: v.t, code: p.code,
+        price: Number(a.price) || 0, added: true
+      };
+      S.order.push(a.vid);
+      entries.push({ p: p, num: 0, vars: [v], added: true, selN: 0, rest: false });
+    });
+
+    // カタログ（サーバーが last_seen の新しい順に返したもの）
+    var nowSec = Date.now() / 1000;
+    var autoShown = 0;
+    S.catalog.forEach(function (cp, i) {
+      var vars = (cp.variants || []).filter(function (v) { return v && v.id; })
+        .map(function (v) { return { id: String(v.id), t: v.title || '1ボックス', available: !!v.available }; });
+      if (!vars.length) return;
+      vars.forEach(function (v) {
+        S.meta[v.id] = { name: cp.name || '', vtitle: v.t, code: cp.code || '', price: Number(cp.price) || 0 };
+        S.order.push(v.id);
+      });
+      var selN = 0;
+      vars.forEach(function (v) { if (S.sel[v.id]) selN++; });
+      var source = cp.source || 'seed';
+      var age = nowSec - (Number(cp.last_seen) || 0);
+      var recent = source === 'auto' && autoShown < RECENT_AUTO_MAX && age < RECENT_AUTO_SEC;
+      if (recent) autoShown++;
+      entries.push({
+        p: {
+          key: cp.key || ('cat:' + i),
+          code: cp.code || '',
+          name: cp.name || '名前未設定',
+          price: Number(cp.price) || 0,
+          image_url: cp.image_url || '',
+          source: source
+        },
+        num: i + 1,
+        vars: vars,
+        added: false,
+        selN: selN,
+        recent: recent,
+        rest: !(selN > 0 || recent)
+      });
+    });
+
+    var visible = [];
+    var rest = [];
+    var fold = entries.length > FOLD_OVER;
+    entries.forEach(function (e) {
+      if (fold && e.rest) rest.push(e); else visible.push(e);
+    });
+    S.fold = fold;
+    visible.forEach(function (e) { listGroups.appendChild(entryNode(e)); });
+
+    S.restN = rest.length;
+    if (rest.length) {
+      var row = document.createElement('div');
+      row.className = 'rest-row';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rest-btn';
+      btn.setAttribute('aria-expanded', S.allOpen ? 'true' : 'false');
+      btn.textContent = S.allOpen
+        ? 'すべての商品をたたむ'
+        : 'すべての商品を見る（' + rest.length + '）';
+      btn.addEventListener('click', toggleAll);
+      row.appendChild(btn);
+      listGroups.appendChild(row);
+      S.restBtn = btn;
+      rest.forEach(function (e) { listGroups.appendChild(entryNode(e)); });
+    }
+
+    applyFilter();
+    syncList();
+    updateAddButtons();
+    refreshBar();
+  }
+
+  function syncList() {
+    var rows = listGroups.querySelectorAll('.vrow');
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var vid = row.dataset.vid;
+      var q = S.sel[vid] || 0;
+      row.classList.toggle('is-sel', !!q);
+      var chk = row.querySelector('.vcheck');
+      if (chk) chk.setAttribute('aria-pressed', q ? 'true' : 'false');
+      var qn = row.querySelector('.qn');
+      if (qn) qn.textContent = String(q || 1);
+      var minus = row.querySelector('.qbtn.minus');
+      var plus = row.querySelector('.qbtn.plus');
+      if (minus) minus.disabled = q <= 1;
+      if (plus) plus.disabled = q >= MAX_QTY;
+    }
+    var groups = listGroups.querySelectorAll('.pgroup');
+    for (var j = 0; j < groups.length; j++) {
+      var g = groups[j];
+      var grow = g.querySelectorAll('.vrow');
+      var n = 0;
+      for (var k = 0; k < grow.length; k++) if (S.sel[grow[k].dataset.vid]) n++;
+      g.classList.toggle('has-sel', n > 0);
+      var c = g.querySelector('.pcount');
+      if (c) c.textContent = n ? n + '/' + grow.length : '';
+    }
+    refreshRest();
+    applyFilter();
+  }
+
+  function toggleSel(vid) {
+    if (S.sel[vid]) {
+      delete S.sel[vid];
+      lsDel(preKey(vid));
+    } else {
+      S.sel[vid] = 1;
+      lsSet(preKey(vid), 1);
+    }
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    syncList();
+    refreshBar();
+    updateAddButtons();
+  }
+
+  function bumpQty(vid, d) {
+    var q = (S.sel[vid] || 1) + d;
+    if (q < 1) {
+      delete S.sel[vid];
+      lsDel(preKey(vid));
+    } else {
+      q = Math.min(MAX_QTY, q);
+      S.sel[vid] = q;
+      lsSet(preKey(vid), q);
+    }
+    syncList();
+    refreshBar();
+  }
+
+  function removeAdded(vid) {
+    lsDel(addKey(vid));
+    if (S.sel[vid]) { delete S.sel[vid]; lsDel(preKey(vid)); }
+    delete S.open['add:' + vid];
+    S.added = loadAdded();
+    renderList();
+    toast('マイリストから削除しました');
+  }
+
+  function selectedCount() {
+    var n = 0;
+    Object.keys(S.sel).forEach(function (k) { n += S.sel[k] || 0; });
+    return n;
+  }
+
+  function cartVids() {
+    var out = S.order.filter(function (vid) { return !!S.sel[vid]; });
+    // 念のため：表示順に無い選択（古い保存など）も落とさない
+    Object.keys(S.sel).forEach(function (vid) {
+      if (out.indexOf(vid) < 0) out.push(vid);
+    });
+    return out;
+  }
+
+  function cartUrl() {
+    var vids = cartVids();
+    if (!vids.length) return '';
+    return CART + vids.map(function (vid) { return vid + ':' + (S.sel[vid] || 1); }).join(',');
+  }
+
+  function refreshBar() {
+    var vids = cartVids();
+    var count = 0, total = 0, unknown = 0;
+    vids.forEach(function (vid) {
+      var q = S.sel[vid] || 0;
+      var m = S.meta[vid] || {};
+      count += q;
+      if (m.price) total += m.price * q;
+      else unknown += q;
+    });
+    var url = vids.length ? cartUrl() : '';
+    S.cartUrl = url;
+
+    setText(barCount, count + '点');
+    setText(barTotal, yen(total) + (unknown ? '＋?' : ''));
+    setText(listCount, count + '点');
+    listCount.classList.toggle('is-on', count > 0);
+    setText(sheetCount, count + '点');
+    setText(listSub, count ? (vids.length + '種類を選択中') : 'チェックは明日も残ります');
+
+    if (url) {
+      cartUrlEl.textContent = url;
+      copyBtn.disabled = false;
+    } else {
+      cartUrlEl.textContent = 'まだ何も選んでいません';
+      copyBtn.disabled = true;
+    }
+    startBtn.href = url ? autoUrl(url) : CART;
+    updateStartState();
+    updateAddButtons();
+    syncLive();
+  }
+
+  /* ------------------------------------------------ live (出品中) */
+
+  var LIVE_STALE_MS = 90 * 1000;   // これ以上古い「出品中」情報は当てにしない
+
+  function liveKnown() {
+    if (!S.liveSet || S.liveAgeMs === null) return false;
+    return S.liveAgeMs + (Date.now() - S.liveAt) < LIVE_STALE_MS;
+  }
+
+  function isLive(vid) {
+    return liveKnown() && S.liveSet[vid] === 1;
+  }
+
+  function liveTally() {
+    var vids = cartVids();
+    var on = 0;
+    vids.forEach(function (vid) { if (isLive(vid)) on++; });
+    return { n: vids.length, on: on };
+  }
+
+  function syncLiveRows() {
+    var rows = listGroups.querySelectorAll('.vrow');
+    var known = liveKnown();
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var el = row._st;
+      if (!el) continue;
+      var vid = row.dataset.vid;
+      var want = S.sel[vid] ? (known ? (isLive(vid) ? 'on' : 'off') : '') : '';
+      if (el.dataset.st === want) continue;
+      el.dataset.st = want;
+      el.textContent = want === 'on' ? '出品中' : (want === 'off' ? 'まだ' : '');
+      el.classList.toggle('is-on', want === 'on');
+      el.classList.toggle('is-off', want === 'off');
+    }
+  }
+
+  function liveBarText(ms, t0) {
+    var t = liveTally();
+    if (!t.n) return null;
+    var rest = t.n - t.on;
+    var liveNow = ms >= t0 && ms < t0 + LIVE_SPAN;
+    if (!liveKnown()) {
+      if (liveNow) return { t: '出品中か確認しています…', k: 'pre' };
+      if (ms >= t0 + LIVE_SPAN) return { t: '出品情報が取れていません（再読み込みで更新）', k: 'pre' };
+      return { t: '12:00 になったら出品されます', k: 'pre' };
+    }
+    if (liveNow) {
+      if (!rest) return { t: '出品中 ' + t.on + '/' + t.n + ' → 押せます', k: 'ok' };
+      return { t: '出品中 ' + t.on + '/' + t.n + ' → まだ ' + rest + '件。押すと失敗します', k: 'warn' };
+    }
+    if (ms < t0) {
+      if (!rest) return { t: '出品中 ' + t.on + '/' + t.n + ' ・ 12:00 から押せます', k: 'ok' };
+      return { t: '出品中 ' + t.on + '/' + t.n + ' ・ 12:00 になったら出品されます', k: 'pre' };
+    }
+    return { t: '出品中 ' + t.on + '/' + t.n + ' ・ 次は明日 12:00', k: 'pre' };
+  }
+
+  function syncLive() {
+    syncLiveRows();
+    var ms = nowMs();
+    var m = liveBarText(ms, noonOf(jstParts(ms)));
+    if (!m) {
+      if (!barLive.hidden) { barLive.hidden = true; barLive.textContent = ''; S.liveMsgKey = ''; }
+      return;
+    }
+    var key = m.k + '|' + m.t;
+    if (key === S.liveMsgKey && !barLive.hidden) return;
+    S.liveMsgKey = key;
+    barLive.hidden = false;
+    barLive.textContent = m.t;
+    barLive.className = 'bar-live is-' + m.k;
+  }
+
+  /* ------------------------------------------------ start button */
+
+  function updateStartState() {
+    var ms = nowMs();
+    var p = jstParts(ms);
+    var t0 = noonOf(p);
+    var live = ms >= t0 && ms < t0 + LIVE_SPAN;
+    var calibrated = S.cal || (Date.now() - S.bootTs > 4000);
+    var has = !!S.cartUrl;
+    var main, sub, off = true;
+
+    if (!has) {
+      main = '商品を選んでください';
+      sub = 'マイリストにチェック';
+    } else if (live && calibrated) {
+      main = 'スタート';
+      sub = 'タップで購入手続き ・ 空ならもう一度';
+      off = false;
+    } else if (ms < t0) {
+      main = '12:00:00 に押せる';
+      sub = 'あと ' + hms(t0 - ms);
+    } else {
+      main = '明日 12:00:00 に押せる';
+      sub = 'あと ' + hms(t0 + 86400000 - ms);
+    }
+
+    setText(startMain, main);
+    setText(startSub, sub);
+    startBtn.classList.toggle('is-off', off);
+    startBtn.classList.toggle('is-live', !off);
+    startBtn.classList.toggle('is-armed', !off && (ms - t0) < 120000);
+    startBtn.setAttribute('aria-disabled', off ? 'true' : 'false');
+
+    if (live && !off) {
+      setText(barHint, S.pressed ? '押した ' + S.pressed + '回 ・ 空ならもう一度' : '空ならもう一度押す');
+    } else if (has) {
+      setText(barHint, '12:00:00 から押せます');
+    } else {
+      setText(barHint, '下のリストから選ぶと押せます');
+    }
+  }
+
+  /* ------------------------------------------------ keyboard (PC) */
+  /* 12:00:00〜12:30 の間、Space または Enter でスタート。
+     入力欄（検索・variant ID・メモ）にフォーカスがあるときは何もしない。
+     12:00前はキーを横取りしない（Spaceはページのスクロールに使える）。 */
+
+  function typingInField(el) {
+    if (!el) return false;
+    var tag = (el.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select' || !!el.isContentEditable;
+  }
+
+  function openCartTab() {
+    var url = S.cartUrl ? autoUrl(S.cartUrl) : CART;
+    var a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 0);
+  }
+
+  function pressStart(fromKey) {
+    S.pressed += 1;
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch (err) {}
+    updateStartState();
+    openCartTab();
+    if (fromKey) toast('スタート（' + S.pressed + '回目）');
+  }
+
+  function onKeyStart(e) {
+    if (e.defaultPrevented || e.repeat) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var key = e.key;
+    var isSpace = key === ' ' || key === 'Spacebar' || key === 'Space';
+    if (!isSpace && key !== 'Enter') return;
+    if (typingInField(document.activeElement)) return;
+    if (sheet && !sheet.hidden) return;   // URLの画面を開いているときは無効
+
+    var ms = nowMs();
+    var t0 = noonOf(jstParts(ms));
+    var inLive = ms >= t0 && ms < t0 + LIVE_SPAN;
+    var off = startBtn.classList.contains('is-off');
+
+    if (off && !inLive) return;           // 12:00前はSpaceをスクロールに譲る
+
+    e.preventDefault();                   // Space のスクロールを抑止
+    if (S.cartUrl) {
+      pressStart(true);
+    } else {
+      toast('マイリストにチェックが入っていません', true);
+    }
+  }
+
+  /* ------------------------------------------------ clock */
+
+  function renderClock() {
+    var ms = nowMs();
+    var p = jstParts(ms);
+    var t0 = noonOf(p);
+    var live = ms >= t0 && ms < t0 + LIVE_SPAN;
+    var remaining = ms < t0 ? t0 - ms : (live ? 0 : t0 + 86400000 - ms);
+    var shown = live ? (ms - t0) : remaining;
+
+    var total = Math.floor(shown / 1000);
+    var hh = Math.floor(total / 3600);
+    var mm = Math.floor((total % 3600) / 60);
+    var ss = total % 60;
+    if (hh > 99) hh = 99;
+    var str = pad(hh) + pad(mm) + pad(ss);
+    for (var i = 0; i < 6; i++) {
+      var el = $('c' + i);
+      var ch = str.charAt(i);
+      if (el && el.textContent !== ch) el.textContent = ch;
+    }
+
+    board.classList.toggle('is-live', live);
+    board.classList.toggle('is-armed', !live && remaining <= 10000);
+    board.classList.toggle('is-done', !live && remaining > 0 && ms >= t0 + LIVE_SPAN);
+
+    if (live) {
+      clockLabel.textContent = 'STARTS / 販売中';
+    } else if (ms >= t0 + LIVE_SPAN) {
+      clockLabel.textContent = 'NEXT START / 次回まで';
+    } else {
+      clockLabel.textContent = 'START IN / スタートまで';
+    }
+
+    var cells = lightsEl.children;
+    var on = 0;
+    if (live) {
+      on = 5;
+    } else if (remaining <= 10000) {
+      on = Math.max(0, Math.min(5, 5 - Math.floor(remaining / 1000)));
+    }
+    for (var j = 0; j < cells.length; j++) {
+      cells[j].classList.toggle('on', live ? true : j < on);
+    }
+
+    if (live) {
+      boardNote.innerHTML = 'スタートから <b>' + pad(mm) + ':' + pad(ss) + '</b>　在庫は数秒遅れることあり';
+    } else if (ms >= t0 + LIVE_SPAN) {
+      boardNote.innerHTML = '本日は終了。次は明日 <b>12:00:00</b> です';
+    } else {
+      boardNote.innerHTML = '本日 <b>12:00:00</b> にスタートします';
+    }
+
+    var mode = live ? 'live' : 'pre';
+    if (mode !== S.lastMode) {
+      var was = S.lastMode;
+      S.lastMode = mode;
+      S.live = live;
+      if (mode === 'live' && was) poll(false);
+      if (S.items.length) refreshBar();
+    }
+
+    updateEmpty(ms, t0);
+    updateStartState();
+    syncLive();
+  }
+
+  var emptyKey = '';
+  function updateEmpty(ms, t0) {
+    var liveNow = ms >= t0 && ms < t0 + LIVE_SPAN;
+    var key = liveNow ? 'live' : (ms >= t0 + LIVE_SPAN ? 'done' : 'pre');
+    if (key === emptyKey) return;
+    emptyKey = key;
+    var e1 = $('emptyTitle'), e2 = $('emptyText');
+    if (!e1 || !e2) return;
+    if (key === 'live') {
+      e1.textContent = '新作を探しています';
+      e2.innerHTML = '出た瞬間にここへ並びます。このまま待っていてください。';
+    } else if (key === 'done') {
+      e1.textContent = '本日の新着はまだありません';
+      e2.innerHTML = '出た瞬間の商品がここに並びます。';
+    } else {
+      e1.textContent = 'まだ新着はありません';
+      e2.innerHTML = '12:00 になると、出た瞬間の商品がここに並びます。';
+    }
+  }
+
+  /* ------------------------------------------------ polling */
+
+  var pollTimer = null;
+
+  function schedulePoll() {
+    clearTimeout(pollTimer);
+    var ms = nowMs();
+    var p = jstParts(ms);
+    var t0 = noonOf(p);
+    var delay = 5000;
+    if ((ms < t0 && t0 - ms <= 15000) || (ms >= t0 && ms < t0 + 120000)) delay = 2000;
+    pollTimer = setTimeout(function () { poll(false); }, delay);
+  }
+
+  function poll(force) {
+    if (S.inFlight) return;
+    S.inFlight = true;
+    var qs = [];
+    if (force) qs.push('force=1');
+    // 選択中の variant は 150件の上限にかかっても必ず返してもらう。
+    var selIds = Object.keys(S.sel);
+    if (selIds.length) qs.push('sel=' + encodeURIComponent(selIds.join(',')));
+    var url = 'api/state' + (qs.length ? '?' + qs.join('&') : '');
+    fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      applyState(data);
+    }).catch(function () {
+      connEl.textContent = 'つながりません';
+      connEl.className = 'conn is-warn';
+    }).then(function () {
+      S.inFlight = false;
+      schedulePoll();
+    });
+  }
+
+  function applyState(d) {
+    if (typeof d.now_ts === 'number') {
+      S.offset = d.now_ts * 1000 - Date.now();
+      S.cal = true;
+    }
+    S.lastFetchTs = d.last_fetch_ts || 0;
+    S.upstream = d.upstream || '';
+    S.throttleUntil = d.throttle_until_ts || 0;
+    renderConn();
+
+    // いま出品中の variant（products.json に載っているもの）。
+    // 選んだどれかが非公開だとカートURLは410で開けないので、その判定に使う。
+    // live_age_s が無い（＝まだ一度も取れていない）ときは「不明」として扱う。
+    var lv = null;
+    if (Array.isArray(d.live_variants) && typeof d.live_age_s === 'number') {
+      lv = {};
+      for (var li = 0; li < d.live_variants.length; li++) {
+        lv[String(d.live_variants[li])] = 1;
+      }
+    }
+    if (lv) {
+      S.liveSet = lv;
+      S.liveAgeMs = typeof d.live_age_s === 'number' ? Math.max(0, d.live_age_s * 1000) : 0;
+      S.liveAt = Date.now();
+    } else {
+      S.liveSet = null;
+      S.liveAgeMs = null;
+    }
+
+    var list = Array.isArray(d.items) ? d.items : [];
+    S.items = list;
+    S.today = d.today || '';
+
+    // マイリストのカタログ（サーバーが last_seen の新しい順に返す）。
+    // 中身が変わったときだけ描き直す（選択や開閉は S に残るので消えない）。
+    if (Array.isArray(d.catalog)) {
+      var cat = d.catalog;
+      var csig = cat.map(function (p) {
+        return [p.id, p.name, p.price, p.source,
+          (p.variants || []).map(function (v) {
+            return v.id + (v.available ? '1' : '0');
+          }).join('.')].join('~');
+      }).join('|');
+      if (csig !== S.catSig) {
+        S.catSig = csig;
+        S.catalog = cat;
+        rebuildCatIndex();
+        saveCatCache(cat);
+        renderList();
+      }
+    }
+
+    if (S.knownIds === null) {
+      S.knownIds = {};
+      list.forEach(function (it) { S.knownIds[it.id] = 1; });
+    } else {
+      var fresh = list.filter(function (it) { return !S.knownIds[it.id]; });
+      list.forEach(function (it) { S.knownIds[it.id] = 1; });
+      if (fresh.length) announce(fresh.length);
+    }
+
+    var sig = list.map(function (it) {
+      return it.id + ':' + it.variants.map(function (v) {
+        return v.id + (v.available ? '1' : '0');
+      }).join('.');
+    }).join('|');
+    if (sig !== S.lastSig) {
+      S.lastSig = sig;
+      renderItems(list);
+    }
+
+    countPill.textContent = list.length + '点';
+    if (list.length) {
+      var last = list[list.length - 1];
+      dropSub.textContent = last.detected_at ? last.detected_at + ' に検出' : '';
+      if (!checkCard.classList.contains('is-open-by-user')) {
+        checkCard.classList.remove('is-open');
+        checkToggle.setAttribute('aria-expanded', 'false');
+      }
+    } else if (S.live) {
+      dropSub.textContent = '出た瞬間に自動で並びます';
+    } else {
+      dropSub.textContent = '12:00 に自動で並びます';
+    }
+    refreshBar();
+  }
+
+  function renderConn() {
+    var ms = nowMs();
+    if (S.throttleUntil && S.throttleUntil * 1000 > ms) {
+      connEl.textContent = '混雑中 ' + Math.ceil((S.throttleUntil * 1000 - ms) / 1000) + '秒待ち';
+      connEl.className = 'conn is-warn';
+      return;
+    }
+    if (S.upstream === 'error') {
+      connEl.textContent = '取得できず';
+      connEl.className = 'conn is-warn';
+      return;
+    }
+    if (!S.lastFetchTs) {
+      connEl.textContent = '接続中…';
+      connEl.className = 'conn';
+      return;
+    }
+    var t = jstParts(S.lastFetchTs * 1000);
+    connEl.textContent = '取得 ' + pad(t.h) + ':' + pad(t.mi) + ':' + pad(t.s);
+    connEl.className = 'conn' + (S.upstream === 'ok' ? ' is-live' : '');
+  }
+
+  /* ------------------------------------------------ new items */
+
+  function renderItems(list) {
+    itemsEl.replaceChildren();
+    emptyEl.hidden = list.length > 0;
+    var tpl = $('tplItem');
+    list.forEach(function (it, idx) {
+      var node = tpl.content.cloneNode(true);
+      var entry = node.querySelector('.entry');
+      entry.dataset.id = it.id;
+
+      entry.querySelector('.rank').textContent = pad(idx + 1);
+      var code = entry.querySelector('.code');
+      if (it.code) code.textContent = it.code; else code.remove();
+      entry.querySelector('.det').textContent = detLabel(it);
+
+      var img = entry.querySelector('.thumb img');
+      var thumb = entry.querySelector('.thumb');
+      if (it.image_url) {
+        img.src = it.image_url;
+        img.alt = it.name;
+        img.addEventListener('error', function () { img.remove(); });
+      } else {
+        thumb.style.opacity = '.4';
+      }
+
+      var name = entry.querySelector('.name');
+      name.textContent = it.name;
+      if (it.title) name.title = it.title;
+
+      entry.querySelector('.price').textContent = it.price_label || '';
+      var stock = entry.querySelector('.stock');
+      if (it.available_count > 0) {
+        stock.textContent = it.total_count > 1
+          ? '在庫あり ' + it.available_count + '/' + it.total_count
+          : '在庫あり';
+        stock.className = 'stock ok';
+      } else {
+        stock.textContent = '在庫なし';
+        stock.className = 'stock none';
+      }
+
+      var vars = entry.querySelector('.vars');
+      it.variants.forEach(function (v) {
+        vars.appendChild(buildVar(it, v));
+      });
+      itemsEl.appendChild(node);
+    });
+    updateAddButtons();
+  }
+
+  function detLabel(it) {
+    if (!it.detected_at) return '';
+    var t = it.detected_at;
+    if (it.day && S.today && it.day !== S.today) {
+      t = it.day.slice(5).replace('-', '/') + ' ' + t;
+    }
+    return t + ' 検出';
+  }
+
+  function buildVar(it, v) {
+    var node = $('tplVar').content.cloneNode(true);
+    var row = node.querySelector('.var');
+    row.dataset.vid = v.id;
+    row.dataset.pid = it.id;
+
+    var nameEl = row.querySelector('.vname');
+    nameEl.textContent = v.title;
+    if (!v.available) nameEl.classList.add('is-none');
+    row.querySelector('.vprice').textContent = v.price_label ||
+      (v.available ? '' : '在庫なし');
+
+    var pick = row.querySelector('.pick');
+    pick.setAttribute('aria-pressed', S.sel[v.id] ? 'true' : 'false');
+    pick.addEventListener('click', function () { pickFromItem(it, v); });
+
+    var add = row.querySelector('.addlist');
+    add.addEventListener('click', function () { addFromItem(it, v); });
+
+    var go = row.querySelector('.go');
+    go.href = CART + v.id + ':1';
+    if (!v.available) {
+      row.classList.add('is-off');
+      go.title = '在庫なし（ストアで確認）';
+    }
+
+    var pg = row.querySelector('.pg');
+    pg.href = it.product_url || (CFG.store + '/products/' + it.handle);
+    return node;
+  }
+
+  function updateAddButtons() {
+    var rows = itemsEl.querySelectorAll('.var');
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var vid = row.dataset.vid;
+      var btn = row.querySelector('.addlist');
+      if (!btn) continue;
+      var inList = inCatalog(vid) || hasAdded(vid);
+      btn.setAttribute('aria-pressed', inList ? 'true' : 'false');
+      btn.textContent = inList ? '✓' : '＋';
+      btn.title = inList ? 'マイリストにあります' : 'マイリストに追加';
+    }
+    var picks = itemsEl.querySelectorAll('.pick');
+    for (var j = 0; j < picks.length; j++) {
+      var r = picks[j].parentNode;
+      picks[j].setAttribute('aria-pressed', S.sel[r.dataset.vid] ? 'true' : 'false');
+    }
+  }
+
+  function rememberItem(it, v) {
+    if (inCatalog(v.id) || hasAdded(v.id)) return false;
+    lsSet(addKey(v.id), {
+      vid: v.id, ts: Date.now(),
+      name: it.name || it.title || '名前未設定',
+      code: it.code || '',
+      price: Number(v.price) || 0,
+      vtitle: v.title || '',
+      image_url: it.image_url || '',
+      product_url: it.product_url || ''
+    });
+    S.added = loadAdded();
+    S.open['add:' + v.id] = true;
+    renderList();
+    return true;
+  }
+
+  function pickFromItem(it, v) {
+    var was = !!S.sel[v.id];
+    var isNew = rememberItem(it, v);
+    toggleSel(v.id);
+    if (isNew && !was) toast('マイリストに追加しました');
+  }
+
+  function addFromItem(it, v) {
+    var existed = inCatalog(v.id) || hasAdded(v.id);
+    rememberItem(it, v);
+    if (!S.sel[v.id]) {
+      toggleSel(v.id);
+    } else {
+      syncList();
+      refreshBar();
+    }
+    toast(existed ? 'マイリストで選択しました' : 'マイリストに追加しました');
+  }
+
+  /* ------------------------------------------------ add by variant id */
+
+  function parseVid(raw) {
+    var s = (raw || '').trim();
+    if (!s) return null;
+    var m = s.match(/[?&]variant=(\d{6,25})/);
+    if (m) return { vid: m[1], rest: s.replace(m[0], ' ') };
+    m = s.match(/\/cart\/(\d{6,25})/);
+    if (m) return { vid: m[1], rest: s.replace(m[0], ' ') };
+    m = s.match(/(\d{6,25})/);
+    if (m) return { vid: m[1], rest: s.replace(m[1], ' ') };
+    return null;
+  }
+
+  function cleanRest(s) {
+    return (s || '').replace(/https?:\/\/\S+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function addByInput() {
+    if (S.adding) return;
+    var parsed = parseVid(addInput.value);
+    if (!parsed) {
+      addMsg.textContent = 'variant ID が見つかりません。数字のIDか、商品URLをそのまま貼ってください。';
+      addMsg.classList.add('is-warn');
+      return;
+    }
+    var vid = parsed.vid;
+    var memo = (addMemo.value || '').trim() || cleanRest(parsed.rest);
+
+    if (inCatalog(vid) || hasAdded(vid)) {
+      if (!S.sel[vid]) toggleSel(vid);
+      S.open['add:' + vid] = true;
+      addMsg.textContent = 'すでにマイリストにありました（選択しました）';
+      addMsg.classList.remove('is-warn');
+      addInput.value = ''; addMemo.value = '';
+      return;
+    }
+
+    S.adding = true;
+    addBtn.disabled = true;
+    addMsg.textContent = '商品を調べています…';
+    addMsg.classList.remove('is-warn');
+
+    fetch('api/lookup?v=' + encodeURIComponent(vid), { cache: 'no-store' })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          j = j || {};
+          j._status = r.status;
+          return j;
+        });
+      })
+      .then(function (j) {
+        var entry = { vid: vid, ts: Date.now(), note: memo };
+        var found = j && j.ok && j.product;
+        if (found) {
+          entry.name = j.product.name || j.product.title || '名前未設定';
+          entry.code = j.product.code || '';
+          entry.price = Number(j.variant && j.variant.price) || 0;
+          entry.vtitle = (j.variant && j.variant.title) || '';
+          entry.image_url = j.product.image_url || '';
+          entry.product_url = j.product.product_url || '';
+        } else {
+          entry.name = memo || '名前未設定';
+          entry.code = '';
+          entry.price = 0;
+          entry.vtitle = '';
+        }
+        lsSet(addKey(vid), entry);
+        S.added = loadAdded();
+        S.open['add:' + vid] = true;
+        renderList();
+        if (found) {
+          if (!S.sel[vid]) toggleSel(vid);
+          addMsg.textContent = '追加しました：' + entry.name + (entry.vtitle ? ' / ' + entry.vtitle : '');
+          addMsg.classList.remove('is-warn');
+        } else {
+          addMsg.textContent = 'IDだけ追加しました（いまは非公開のため名前は取れません）。使うときはチェックしてください。';
+          addMsg.classList.add('is-warn');
+        }
+        addInput.value = ''; addMemo.value = '';
+      })
+      .catch(function () {
+        lsSet(addKey(vid), { vid: vid, ts: Date.now(), name: memo || '名前未設定', code: '', price: 0, vtitle: '', image_url: '', note: memo });
+        S.added = loadAdded();
+        S.open['add:' + vid] = true;
+        renderList();
+        addMsg.textContent = '通信できませんでした。IDだけで追加しました。';
+        addMsg.classList.add('is-warn');
+      })
+      .then(function () {
+        S.adding = false;
+        addBtn.disabled = false;
+      });
+  }
+
+  /* ------------------------------------------------ checklist */
+
+  function buildChecklist() {
+    var tpl = $('tplCheck');
+    checkListEl.replaceChildren();
+    CFG.checklist.forEach(function (item) {
+      var node = tpl.content.cloneNode(true);
+      var btn = node.querySelector('.chk-btn');
+      var key = PREFIX + 'check:' + item.key;
+      btn.setAttribute('data-key', item.key);
+      node.querySelector('.chk-label').textContent = item.label;
+      var hint = node.querySelector('.chk-hint');
+      if (item.hint) hint.textContent = item.hint; else hint.remove();
+      var link = node.querySelector('.chk-link');
+      link.href = item.url || CFG.account;
+      btn.addEventListener('click', function () {
+        var on = btn.getAttribute('aria-pressed') === 'true';
+        btn.setAttribute('aria-pressed', on ? 'false' : 'true');
+        if (on) lsDel(key); else lsSet(key, '1');
+        syncChecks();
+      });
+      checkListEl.appendChild(node);
+    });
+    syncChecks();
+  }
+
+  function syncChecks() {
+    var buttons = checkListEl.querySelectorAll('.chk-btn');
+    var done = 0;
+    for (var i = 0; i < buttons.length; i++) {
+      var on = !!lsGet(PREFIX + 'check:' + buttons[i].dataset.key, null);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) done++;
+    }
+    checkProgress.textContent = done + '/' + buttons.length;
+    checkProgress.classList.toggle('is-done', buttons.length > 0 && done === buttons.length);
+  }
+
+  /* ------------------------------------------------ sheet */
+
+  function openSheet(open) {
+    sheet.hidden = !open;
+  }
+
+  function selectCartText() {
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(cartUrlEl);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+  }
+
+  function copyCart() {
+    var url = S.cartUrl;
+    if (!url) return;
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, url.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    selectCartText();
+    toast(ok ? 'URLをコピーしました' : 'URLを選択しました。長押しでコピー');
+  }
+
+  /* ------------------------------------------------ wake lock */
+
+  function setupWake() {
+    if (!('wakeLock' in navigator)) return;
+    wakeBtn.hidden = false;
+    wakeBtn.addEventListener('click', function () {
+      if (S.wake) {
+        try { S.wake.release(); } catch (e) {}
+        S.wake = null;
+        wakeBtn.setAttribute('aria-pressed', 'false');
+        wakeBtn.textContent = '画面を消さない';
+        toast('画面スリープを戻しました');
+        return;
+      }
+      navigator.wakeLock.request('screen').then(function (lock) {
+        S.wake = lock;
+        wakeBtn.setAttribute('aria-pressed', 'true');
+        wakeBtn.textContent = 'スリープ防止中';
+        toast('12:00まで画面を消しません');
+        lock.addEventListener('release', function () {
+          S.wake = null;
+          wakeBtn.setAttribute('aria-pressed', 'false');
+          wakeBtn.textContent = '画面を消さない';
+        });
+      }).catch(function () {
+        toast('スリープ防止を使えませんでした');
+      });
+    });
+  }
+
+  /* ------------------------------------------------ boot */
+
+  function boot() {
+    $('loginLink').href = CFG.account;
+    initOnce();
+    S.sel = loadSel();
+    S.added = loadAdded();
+
+    // 前回のカタログが端末に残っていれば、先にそれを描いておく（通信を待たない）。
+    var cachedCat = loadCatCache();
+    if (cachedCat && cachedCat.length) {
+      S.catalog = cachedCat;
+      rebuildCatIndex();
+    }
+
+    buildChecklist();
+    setupWake();
+    renderList();
+
+    // 3項目すんだ済んでいれば、チェックリストは最初からたたんでおく
+    var allDone = CFG.checklist.every(function (it) {
+      return !!lsGet(PREFIX + 'check:' + it.key, null);
+    });
+    if (allDone) {
+      checkCard.classList.remove('is-open');
+      checkToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    checkToggle.addEventListener('click', function () {
+      var open = checkCard.classList.toggle('is-open');
+      checkCard.classList.toggle('is-open-by-user', open);
+      checkToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    $('urlBtn').addEventListener('click', function () { openSheet(true); });
+    $('sheetClose').addEventListener('click', function () { openSheet(false); });
+    $('scrim').addEventListener('click', function () { openSheet(false); });
+    copyBtn.addEventListener('click', copyCart);
+
+    function clearAll() {
+      Object.keys(S.sel).forEach(function (vid) { lsDel(preKey(vid)); });
+      S.sel = {};
+      syncList();
+      refreshBar();
+      toast('全部はずしました');
+    }
+    clearAllBtn.addEventListener('click', function () { clearAll(); openSheet(false); });
+    clearSelectBtn.addEventListener('click', clearAll);
+
+    startBtn.addEventListener('click', function (e) {
+      if (!S.cartUrl || startBtn.classList.contains('is-off')) {
+        e.preventDefault();
+        return;
+      }
+      S.pressed += 1;
+      try { if (navigator.vibrate) navigator.vibrate(40); } catch (err) {}
+      updateStartState();
+    });
+
+    // PC：Space / Enter でもスタート（12:00:00〜12:30）
+    document.addEventListener('keydown', onKeyStart);
+
+    addToggle.addEventListener('click', function () {
+      var open = addBox.classList.toggle('is-open');
+      addToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) { try { addInput.focus(); } catch (e) {} }
+    });
+    addBtn.addEventListener('click', addByInput);
+    addInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); addByInput(); }
+    });
+    addMemo.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); addByInput(); }
+    });
+
+    if (listSearch) {
+      listSearch.addEventListener('input', function () {
+        S.query = (listSearch.value || '').trim();
+        applyFilter();
+      });
+    }
+    if (selOnlyBtn) {
+      selOnlyBtn.addEventListener('click', function () {
+        S.selOnly = !S.selOnly;
+        selOnlyBtn.setAttribute('aria-pressed', S.selOnly ? 'true' : 'false');
+        applyFilter();
+      });
+    }
+
+    refreshBtn.addEventListener('click', function () {
+      refreshBtn.disabled = true;
+      poll(true);
+      setTimeout(function () { refreshBtn.disabled = false; }, 1200);
+      toast('最新を取りにいきました');
+    });
+
+    var unlock = function () {
+      unlockAudio();
+      document.removeEventListener('pointerdown', unlock);
+    };
+    document.addEventListener('pointerdown', unlock);
+
+    renderClock();
+    setInterval(renderClock, 250);
+    setInterval(renderConn, 1000);
+    poll(false);
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) {
+        poll(false);
+        renderClock();
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<script>
+/* 新しい版のお知らせ（起動時に1回、裏で確認するだけ。操作は止めません） */
+(function () {
+  var bar = document.getElementById('updbar');
+  var txt = document.getElementById('updText');
+  var btn = document.getElementById('updBtn');
+  if (!bar || !txt || !btn) return;
+  var busy = false;
+  var mode = 'check';
+
+  function paint(message, hot) {
+    txt.textContent = message;
+    bar.className = 'updbar' + (hot ? ' has' : '') + (busy ? ' busy' : '');
+    bar.hidden = false;
+  }
+
+  function button(label, next) {
+    btn.textContent = label || '';
+    btn.hidden = !label;
+    btn.disabled = !!busy;
+    mode = next || 'check';
+  }
+
+  function check() {
+    if (busy) return;
+    fetch('/api/update/check', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (busy) return;
+        d = d || {};
+        if (d.ok === false || d.offline) {
+          paint('ℹ️ オフライン（更新の確認はしませんでした）', false);
+          button('');
+          return;
+        }
+        if (d.has_update) {
+          paint('🔄 新しい版 ' + (d.remote_version || '') + ' があります', true);
+          button('今すぐ更新', 'apply');
+          return;
+        }
+        if (d.ext_updated) {
+          paint('🔄 Chrome拡張の新しい版があります', true);
+          button('今すぐ更新', 'apply');
+          return;
+        }
+        if (d.restart_pending) {
+          paint('🔄 更新を反映するには再起動が必要です', true);
+          button('再起動する', 'restart');
+          return;
+        }
+        paint('✅ 最新 ' + (d.local_version || ''), false);
+        button('');
+      })
+      .catch(function () {
+        if (busy) return;
+        paint('ℹ️ 更新の確認ができませんでした', false);
+        button('');
+      });
+  }
+
+  function doApply() {
+    busy = true;
+    btn.disabled = true;
+    paint('更新中…（そのままお待ちください）', true);
+    fetch('/api/update/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        d = d || {};
+        busy = false;
+        if (d.ok === false) {
+          paint('⚠️ 更新できませんでした' + (d.error ? '（' + d.error + '）' : ''), true);
+          button('もう一度', 'apply');
+          return;
+        }
+        if (d.restart_required) {
+          paint('✅ 更新しました。反映のため再起動してください', true);
+          button('再起動する', 'restart');
+          return;
+        }
+        if (d.ext_updated) {
+          paint('✅ 更新しました。chrome://extensions で「更新」を押してください', true);
+          button('');
+          setTimeout(function () { location.reload(); }, 3000);
+          return;
+        }
+        paint('✅ 最新 ' + (d.version || '') + ' に更新しました', false);
+        button('');
+        setTimeout(function () { location.reload(); }, 1200);
+      })
+      .catch(function () {
+        busy = false;
+        paint('⚠️ 更新できませんでした（通信エラー）', true);
+        button('もう一度', 'apply');
+      });
+  }
+
+  function doRestart() {
+    busy = true;
+    paint('再起動しています…（画面が戻るまでお待ちください）', true);
+    btn.hidden = true;
+    fetch('/api/update/restart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    }).catch(function () {});
+    var left = 40;
+    var tick = function () {
+      if (left-- <= 0) {
+        busy = false;
+        paint('⚠️ 画面が戻りません。黒い画面を閉じて、もう一度 start をダブルクリックしてください', true);
+        return;
+      }
+      setTimeout(function () {
+        fetch('/api/health', { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.ok) { location.reload(); } else { tick(); } })
+          .catch(function () { tick(); });
+      }, 1000);
+    };
+    setTimeout(tick, 5000);
+  }
+
+  btn.addEventListener('click', function () {
+    if (busy) return;
+    if (mode === 'restart') { doRestart(); } else { doApply(); }
+  });
+
+  function boot() {
+    check();
+    setTimeout(check, 20000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    setTimeout(boot, 400);
+  }
+})();
+</script>
+</body>
+</html>

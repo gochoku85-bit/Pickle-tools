@@ -1,0 +1,99 @@
+{
+  "notes": "PC版（メロジョイ12時速購入／ちいかわカートURL作成）の自動アップデート用の目録",
+  "updated_at": "2026-12-11 13:49:38 JST",
+  "mellojoy_pc": {
+    "version": "1.1.0",
+    "files": [
+      {
+        "path": "mellojoy-race-pc/app.py",
+        "sha256": "f2e8e2f90204c38521ac539336089a16ac523a7ce1da24f5bd72c7290e3b0443"
+      },
+      {
+        "path": "mellojoy-race-pc/index.html",
+        "sha256": "23685dc4c94ffeaa14c7b4d08dd855788bb83cb9b40ff870d6a354ec76a19699"
+      },
+      {
+        "path": "mellojoy-race-pc/README.txt",
+        "sha256": "259ced4da9afd5f9b9af37ea337a230a3bec74633fb85260ca8858d5c8ad8ada"
+      },
+      {
+        "path": "mellojoy-race-pc/requirements.txt",
+        "sha256": "3a164f3337d3872eb85257dbb23091621b87bd9092d009eb403edbfbfdfc2105"
+      },
+      {
+        "path": "mellojoy-race-pc/start_windows.bat",
+        "sha256": "69febc99602ec2fca6c5964c5afd3f8173e2300a100f51509c03c1c9980e4d13"
+      },
+      {
+        "path": "mellojoy-race-pc/start_mac.command",
+        "sha256": "53c17cc1be382a9bd6d30840b40c769fb498116c30050da1f5bd5c5c742bdfb6"
+      }
+    ]
+  },
+  "chiikawa_pc": {
+    "version": "1.1.0",
+    "files": [
+      {
+        "path": "chiikawa-cart-pc/app.py",
+        "sha256": "1704bb9c0b7f4d497c5518c5719a945f4f54e49707a669a8e128aa44715cea5f"
+      },
+      {
+        "path": "chiikawa-cart-pc/index.html",
+        "sha256": "5bd14f0a092ceb6475a1c45d29e34aa227f7af22cffad874ccc0f03e586d9cca"
+      },
+      {
+        "path": "chiikawa-cart-pc/README.txt",
+        "sha256": "fda2418ed6601c89853c62ba6331d3451fcb710a2ac911fabb382a47678aebc3"
+      },
+      {
+        "path": "chiikawa-cart-pc/requirements.txt",
+        "sha256": "3a164f3337d3872eb85257dbb23091621b87bd9092d009eb403edbfbfdfc2105"
+      },
+      {
+        "path": "chiikawa-cart-pc/start_windows.bat",
+        "sha256": "4c8d4fd0c7ab402e559ea0c5e0cbafd69188cc302ac901a4f8f24e577a9f3568"
+      },
+      {
+        "path": "chiikawa-cart-pc/start_mac.command",
+        "sha256": "4878e6ebe06ad946f6ed89ab0903daadaa629821855ff1b88ac70c4733e9740f"
+      }
+    ]
+  },
+  "chrome_extension": {
+    "version": "1.0.4",
+    "files": [
+      {
+        "path": "chrome-extension/manifest.json",
+        "sha256": "abdb398562bf899dff8404dacfdb3727285d87549afc35f21d534ea50fd691a8"
+      },
+      {
+        "path": "chrome-extension/background.js",
+        "sha256": "85c7966337a1e1226fd8177c9fe271850300f37013f939e90e1fe8e0cdd0ddd9"
+      },
+      {
+        "path": "chrome-extension/content.js",
+        "sha256": "98c5724400b267c422767d8b60d6d5da698988747be6cea20ff08dca216fb59d"
+      },
+      {
+        "path": "chrome-extension/popup.html",
+        "sha256": "420f78cd14420819e93f0f57e1aecea6fe12716faa7fb41a708fd0755a1e0d15"
+      },
+      {
+        "path": "chrome-extension/popup.js",
+        "sha256": "10aa3f8ffbab067653f1af993ce340d11bc138dcc9b2a94df51ef743c460465b"
+      },
+      {
+        "path": "chrome-extension/icons/icon16.png",
+        "sha256": "c0234e08e1db12c5f0e28be6bb1e1a5640a0cd9e974a65d603cf410f1b560cea"
+      },
+      {
+        "path": "chrome-extension/icons/icon48.png",
+        "sha256": "efa9c890abf8fae58863da47ed77cc10eef0d420bf49735245bc7288f803821d"
+      },
+      {
+        "path": "chrome-extension/icons/icon128.png",
+        "sha256": "b2c8143056ddb281601ed086e321d9125e23b6633ed33ae11313307ddd2dcf8b"
+      }
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ちいかわ＆メロジョイ 自動購入サポート</title>
+<style>
+  :root{
+    --bg:#FFF8F4;
+    --card:#FFFFFF;
+    --ink:#4A3A40;
+    --ink-soft:#7D6870;
+    --muted:#A08C94;
+    --accent:#F07E9C;
+    --accent-deep:#C64E70;
+    --accent-soft:#FFE3EA;
+    --cta:#C24468;
+    --cta-hover:#AE3659;
+    --line:#F2DCE2;
+    --line-strong:#E6C6CF;
+    --mint:#CFEBDD;
+    --mint-ink:#3E7D63;
+  }
+  *{box-sizing:border-box}
+  body{
+    width:308px;margin:0;padding:14px;
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;
+    font-size:13px;line-height:1.55;
+  }
+  h1{margin:0 0 2px;font-size:15px;font-weight:800;letter-spacing:.01em}
+  .sub{margin:0 0 12px;font-size:11.5px;color:var(--muted)}
+  .status{
+    display:flex;gap:8px;align-items:flex-start;
+    padding:10px 11px;border-radius:14px;
+    background:var(--card);border:1px solid var(--line);
+    margin-bottom:10px;
+  }
+  .status .dot{
+    flex:0 0 auto;width:9px;height:9px;border-radius:50%;
+    background:var(--muted);margin-top:5px;
+  }
+  .status.on .dot{background:#3E9C6E;box-shadow:0 0 0 4px rgba(62,156,110,.16)}
+  .status .txt{min-width:0}
+  .status .title{font-weight:800;font-size:12.5px}
+  .status .detail{font-size:11.5px;color:var(--ink-soft);word-break:break-word}
+  button{
+    font:inherit;font-weight:700;border:0;border-radius:999px;
+    padding:10px 14px;cursor:pointer;width:100%;
+  }
+  .primary{background:var(--cta);color:#fff;box-shadow:0 8px 16px -10px rgba(158,52,82,.8)}
+  .primary:hover{background:var(--cta-hover)}
+  .stop{background:var(--card);color:var(--accent-deep);border:1.5px solid var(--line-strong)}
+  .stop:hover{background:var(--accent-soft)}
+  .row{display:flex;gap:8px;margin-bottom:12px}
+  .field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+  .field label{font-size:12px;color:var(--ink-soft)}
+  select{
+    font:inherit;font-size:12px;font-weight:700;color:var(--ink);
+    background:var(--card);border:1.4px solid var(--line-strong);
+    border-radius:999px;padding:6px 10px;cursor:pointer;
+  }
+  .check{display:flex;gap:8px;align-items:flex-start;margin:4px 0 12px;font-size:12px;color:var(--ink-soft);cursor:pointer}
+  .check input{margin-top:3px;accent-color:var(--cta)}
+  .note{
+    margin:0;padding:9px 11px;border-radius:12px;
+    background:var(--accent-soft);color:var(--ink-soft);
+    font-size:11px;line-height:1.5;
+  }
+  .note b{color:var(--accent-deep)}
+</style>
+</head>
+<body>
+  <h1>🚀 自動購入サポート</h1>
+  <p class="sub">ちいかわマーケット・メロジョイジャパン対応。<br>PC版の「スタート」から開いたタブだけ動きます。</p>
+
+  <div id="status" class="status">
+    <span class="dot"></span>
+    <div class="txt">
+      <div id="statusTitle" class="title">確認中…</div>
+      <div id="statusDetail" class="detail"></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <button id="toggle" class="primary" type="button">このタブで自動モードON</button>
+    <button id="stop" class="stop" type="button" style="display:none">停止</button>
+  </div>
+
+  <div class="field">
+    <label for="interval">公開待ちの更新間隔</label>
+    <select id="interval">
+      <option value="800">0.8秒</option>
+      <option value="1000" selected>1.0秒</option>
+      <option value="1500">1.5秒</option>
+      <option value="2000">2.0秒</option>
+      <option value="3000">3.0秒</option>
+    </select>
+  </div>
+
+  <label class="check">
+    <input type="checkbox" id="clickFinal" checked>
+    <span>最後の「支払う」も自動で押す（OFFにすると決済画面で止まります）</span>
+  </label>
+
+  <p class="note">
+    <b>hCaptcha</b> が出たときは自動で止まって待ちます。手動で解除してください。<br>
+    ログイン画面（Shop / Shop Pay）も、止まって待ちます。<br>
+    支払いボタンは <b>1回だけ</b> 押して、そのタブの自動モードは終了します。
+  </p>
+
+  <script src="popup.js"></script>
+</body>
+</html>
