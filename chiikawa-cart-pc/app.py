@@ -523,6 +523,7 @@ UPDATE_ALLOWED_EXT = (
     ".svg", ".png", ".jpg", ".ico", ".bat", ".command", ".sh",
 )
 UPDATE_STATE_FILE = os.path.join(DATA_DIR, "update_state.json")
+UPDATE_HANDOFF_FILE = os.path.join(DATA_DIR, "restart_handoff.json")
 _UPDATE_LOCK = threading.Lock()
 
 
@@ -828,8 +829,9 @@ def _upd_restart_proc():
     """応答を返し終えてから、新しい app.py で起動し直す。"""
     time.sleep(1.0)
     # 新しいプロセスは、このプロセスが消えるまで待ってから受付を始める。
-    os.environ["PORT"] = str(_RUN_PORT or UPDATE_DEFAULT_PORT)
-    os.environ["PICKLE_RESTART_DELAY"] = "3.0"
+    handoff_port = _RUN_PORT or UPDATE_DEFAULT_PORT
+    os.environ["PORT"] = str(handoff_port)
+    _upd_write_handoff(handoff_port)
     log_path = os.path.join(DATA_DIR, "restart.log")
     try:
         os.makedirs(DATA_DIR, exist_ok=True)
@@ -840,11 +842,16 @@ def _upd_restart_proc():
             # ダブルクリックと同じ（新しい黒い画面が開いて、そこで動き続ける）。
             os.startfile(os.path.join(BASE_DIR, "start_windows.bat"))
         elif os.name != "nt" and os.path.exists(os.path.join(BASE_DIR, "start_mac.command")):
-            with open(log_path, "ab") as log:
-                subprocess.Popen(
-                    ["/bin/bash", os.path.join(BASE_DIR, "start_mac.command")],
-                    cwd=BASE_DIR, stdout=log, stderr=log, start_new_session=True,
-                )
+            script = os.path.join(BASE_DIR, "start_mac.command")
+            try:
+                # ダブルクリックと同じ（ターミナルの画面が開いて、そこで動き続ける）
+                subprocess.Popen(["open", "-a", "Terminal", script], cwd=BASE_DIR)
+            except Exception:
+                with open(log_path, "ab") as log:
+                    subprocess.Popen(
+                        ["/bin/bash", script], cwd=BASE_DIR,
+                        stdout=log, stderr=log, start_new_session=True,
+                    )
         else:
             _upd_spawn_app(log_path)
     except Exception as exc:
@@ -855,15 +862,61 @@ def _upd_restart_proc():
     os._exit(0)
 
 
-def _upd_wait_before_bind():
-    """更新のあとの起動し直しのとき、前のプロセスが消えるまで待つ。"""
+def _upd_write_handoff(port):
+    """起動し直すときの引き継ぎ票（ポートと時刻）。data/ に置く。"""
     try:
-        delay = float(os.environ.get("PICKLE_RESTART_DELAY") or 0)
-    except ValueError:
-        delay = 0.0
-    if delay > 0:
-        _upd_say("更新を反映して起動し直しています（{}秒ほどお待ちください）…".format(int(delay)))
-        time.sleep(delay)
+        _upd_write_json(UPDATE_HANDOFF_FILE, {"port": int(port or 0), "at": time.time()})
+    except Exception:
+        pass
+
+
+def _upd_take_handoff():
+    """起動し直しなら (ポート, 待つ秒数) を返して、票を消す。"""
+    data = _upd_read_json(UPDATE_HANDOFF_FILE)
+    if not data:
+        return 0, 0.0
+    try:
+        os.remove(UPDATE_HANDOFF_FILE)
+    except Exception:
+        pass
+    try:
+        port = int(data.get("port") or 0)
+    except Exception:
+        port = 0
+    try:
+        wait = float(data.get("at") or 0) + 3.0 - time.time()
+    except Exception:
+        wait = 0.0
+    return port, max(0.0, min(wait, 10.0))
+
+
+def _upd_wait_port_free(port, tries=25):
+    """そのポートが空くまで少し待つ（前のプロセスが消えるのを待つ）。"""
+    for _ in range(tries):
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind(("127.0.0.1", port))
+            return True
+        except OSError:
+            time.sleep(0.4)
+        finally:
+            sock.close()
+    return False
+
+
+def _upd_wait_before_bind():
+    """更新のあとの起動し直しなら、前のプロセスが消えるまで待つ。
+
+    戻り値は「使うポート」（指定が無ければ 0）。
+    """
+    port, wait = _upd_take_handoff()
+    if wait > 0:
+        _upd_say("更新を反映して起動し直しています（{}秒ほどお待ちください）…".format(int(wait) + 1))
+        time.sleep(wait)
+    if port:
+        _upd_wait_port_free(port)
+    return port
 
 
 # ------------------------------------------------------------------ update routes
@@ -1129,7 +1182,9 @@ def main():
         preferred = int(os.environ.get("PORT") or 5050)
     except ValueError:
         preferred = 5050
-    _upd_wait_before_bind()
+    hint = _upd_wait_before_bind()
+    if hint:
+        preferred = hint
     port = _pick_port(preferred)
     _RUN_PORT = port
     url = "http://127.0.0.1:{}/".format(port)
