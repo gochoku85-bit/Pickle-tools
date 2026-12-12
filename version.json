@@ -1,20 +1,20 @@
 {
   "notes": "PC版（メロジョイ12時速購入／ちいかわカートURL作成）の自動アップデート用の目録",
-  "updated_at": "2026-12-11 13:54:24 JST",
+  "updated_at": "2026-12-12 13:18:10 JST",
   "mellojoy_pc": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "files": [
       {
         "path": "mellojoy-race-pc/app.py",
-        "sha256": "18c6f5313b1c7839a44e45904be2185dd7cd4ff92e79210bd1074b3ceb608099"
+        "sha256": "f2da64fe3e5ca24baee5ce167d029078eee2b39d42641efc11f7e6b6f71ad25e"
       },
       {
         "path": "mellojoy-race-pc/index.html",
-        "sha256": "23685dc4c94ffeaa14c7b4d08dd855788bb83cb9b40ff870d6a354ec76a19699"
+        "sha256": "971feb97cbb81f7a431fe151f8a099863029befac97fadc02b7fbb1a104f153a"
       },
       {
         "path": "mellojoy-race-pc/README.txt",
-        "sha256": "259ced4da9afd5f9b9af37ea337a230a3bec74633fb85260ca8858d5c8ad8ada"
+        "sha256": "20c6510f4f7ff550dee4d90a149573254c4c59ae61a42bcebbfae293f25a087b"
       },
       {
         "path": "mellojoy-race-pc/requirements.txt",

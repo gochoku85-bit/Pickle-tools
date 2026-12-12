@@ -205,7 +205,7 @@ def _guess_image_type(body):
     return ""
 
 
-# 最初から一覧に入れておく25商品・38種類。2026-12-09〜12-11 実測（税込・円）。
+# 最初から一覧に入れておく27商品・41種類。2026-12-09〜12-12 実測（税込・円）。
 # ここに無い商品は products.json から自動で一覧に入る（source=auto）。
 # 画像URL（image_cdn）は公式ストアのCDNにあるものだけを入れる。
 # 見つからない商品は空のまま（アプリ側は箱アイコンを出す）。
@@ -328,6 +328,18 @@ SEED_CATALOG = [
      "handle": "mellojoy-ムースクリーム-メロジョイいちごショートケーキスライス-z048-8-ブラインドボックスのおもちゃ-12歳以上対象",
      "image_cdn": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/38d7ad821a5d4244af722ecbd193255a_tplv-aphluv4xwc-origin-jpeg.jpg?v=1774943396",
      "variants": [("49487400534256", "1 * ボックス")]},
+    # --- 2026-12-12 12:00 初登場分 2商品・3種類 ---
+    {"code": "Z089", "name": "ムースクリーム&もちもちもち メロジョイチョコレコード", "price": 2799,
+     "id": "10369844969712",
+     "handle": "mellojoy-ムースクリーム-もちもちもち-メロジョイチョコレコード-z089-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象",
+     "image_cdn": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_b33aab06-aa20-4b9a-bc48-d05f65632cc5.jpg?v=1793959311",
+     "variants": [("50667291476208", "【Z089-1】もちもちもち- メロジョイチョコレコード"),
+                  ("50740929528048", "【Z089-2】ムースクリーム- メロジョイチョコレコード")]},
+    {"code": "Z060-2", "name": "もちもちもち ダブルブレッド·極厚仕立て ココナッツアイル", "price": 2499,
+     "id": "10024745074928",
+     "handle": "mellojoy-もちもちもち-ダブルブレッド-極厚仕立て-ココナッツアイル-z060-2-ブラインドボックスのおもちゃ-12歳以上対象",
+     "image_cdn": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/cf3164d764ca30d790b435ab3bda742f.jpg?v=1778925848",
+     "variants": [("49734474694896", "1 * ボックス")]},
 ]
 
 CATALOG_LIMIT = 150
@@ -341,7 +353,8 @@ SEED_META = "catalog_seed_items_v2"
 # v5: Z072-5 の画像を追加、Z078 の商品名の誤記（わふわ→ふわふわ）を訂正。
 # v6: 2026-12-11 の3商品（A028/A038/Z048-8）を追加、B002 の画像を補完。
 #     既存データに自動追加（source=auto）で入っている商品は二重に作らず引き取る。
-SEED_FILL_META = "catalog_seed_fill_v6"
+# v7: 2026-12-12 の2商品（Z089/Z060-2）を追加。
+SEED_FILL_META = "catalog_seed_fill_v7"
 
 # 商品名の訂正。ストア側の表記が誤っているものは、取り込むときに直す。
 # products.json の値をそのまま入れると、再公開のたびに誤表記へ戻ってしまうため。
@@ -656,6 +669,7 @@ def _seed_fill(conn):
     v6: A028/A038/Z048-8 を追加、B002 の画像を補完。
         A038/Z048-8 のように自動追加（source=auto）で先に入っている商品は、
         二重に作らず、その記録をシードとして引き取る。
+    v7: Z089/Z060-2 を追加（2026-12-12 初登場分）。
     """
     if _meta_get(conn, SEED_FILL_META) == "1":
         return 0
@@ -1136,7 +1150,7 @@ from datetime import datetime as _upd_datetime, timedelta as _upd_timedelta, tim
 
 _UPD_JST = _upd_timezone(_upd_timedelta(hours=9))
 
-APP_VERSION = "1.1.0"          # このフォルダのファイルの版
+APP_VERSION = "1.2.0"          # このフォルダのファイルの版
 APP_REPO_DIR = "mellojoy-race-pc"              # リポジトリ内のこのアプリのフォルダ
 APP_MANIFEST_KEY = "mellojoy_pc"          # version.json の中の名前
 UPDATE_DEFAULT_PORT = 8765

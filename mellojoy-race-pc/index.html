@@ -640,7 +640,7 @@
           <span id="c4">0</span><span id="c5">0</span>
         </div>
         <div class="board-foot">
-          <span class="bf-note" id="boardNote">本日 <b>12:00:00</b> にスタート</span>
+          <span class="bf-note" id="boardNote">本日 <b>11:59:57</b> から押せます</span>
           <div class="bf-actions">
             <a class="mini-btn" id="loginLink" href="https://www.mellojoyjapan.com/account" target="_blank" rel="noopener">ログイン</a>
             <button class="mini-btn" id="refreshBtn" type="button">今すぐ確認</button>
@@ -814,6 +814,7 @@
   var CART = 'https://www.mellojoyjapan.com/cart/';
   var STORE = 'https://www.mellojoyjapan.com';
   var LIVE_SPAN = 30 * 60 * 1000;      // 12:00 から 30分は「販売中」
+  var PRESS_LEAD = 3000;               // スタートは 12:00 の3秒前（11:59:57）から押せる
   var AUTO_HASH = '#pickle_auto=1';    // Chrome拡張「自動購入サポート」に自動モードを伝えるしるし
 
   /* スタートで開くURLには、末尾に自動モードのしるしを付ける。
@@ -1571,7 +1572,7 @@
     var t = liveTally();
     if (!t.n) return null;
     var rest = t.n - t.on;
-    var liveNow = ms >= t0 && ms < t0 + LIVE_SPAN;
+    var liveNow = ms >= t0 - PRESS_LEAD && ms < t0 + LIVE_SPAN;
     if (!liveKnown()) {
       if (liveNow) return { t: '出品中か確認しています…', k: 'pre' };
       if (ms >= t0 + LIVE_SPAN) return { t: '出品情報が取れていません（再読み込みで更新）', k: 'pre' };
@@ -1582,7 +1583,7 @@
       return { t: '出品中 ' + t.on + '/' + t.n + ' → まだ ' + rest + '件。押すと失敗します', k: 'warn' };
     }
     if (ms < t0) {
-      if (!rest) return { t: '出品中 ' + t.on + '/' + t.n + ' ・ 12:00 から押せます', k: 'ok' };
+      if (!rest) return { t: '出品中 ' + t.on + '/' + t.n + ' ・ 11:59:57 から押せます', k: 'ok' };
       return { t: '出品中 ' + t.on + '/' + t.n + ' ・ 12:00 になったら出品されます', k: 'pre' };
     }
     return { t: '出品中 ' + t.on + '/' + t.n + ' ・ 次は明日 12:00', k: 'pre' };
@@ -1610,7 +1611,7 @@
     var ms = nowMs();
     var p = jstParts(ms);
     var t0 = noonOf(p);
-    var live = ms >= t0 && ms < t0 + LIVE_SPAN;
+    var live = ms >= t0 - PRESS_LEAD && ms < t0 + LIVE_SPAN;   // 11:59:57 から押せる
     var calibrated = S.cal || (Date.now() - S.bootTs > 4000);
     var has = !!S.cartUrl;
     var main, sub, off = true;
@@ -1622,12 +1623,12 @@
       main = 'スタート';
       sub = 'タップで購入手続き ・ 空ならもう一度';
       off = false;
-    } else if (ms < t0) {
-      main = '12:00:00 に押せる';
-      sub = 'あと ' + hms(t0 - ms);
+    } else if (ms < t0 - PRESS_LEAD) {
+      main = '11:59:57 に押せる';
+      sub = 'あと ' + hms(t0 - PRESS_LEAD - ms);
     } else {
-      main = '明日 12:00:00 に押せる';
-      sub = 'あと ' + hms(t0 + 86400000 - ms);
+      main = '明日 11:59:57 に押せる';
+      sub = 'あと ' + hms(t0 + 86400000 - PRESS_LEAD - ms);
     }
 
     setText(startMain, main);
@@ -1640,16 +1641,16 @@
     if (live && !off) {
       setText(barHint, S.pressed ? '押した ' + S.pressed + '回 ・ 空ならもう一度' : '空ならもう一度押す');
     } else if (has) {
-      setText(barHint, '12:00:00 から押せます');
+      setText(barHint, '11:59:57 から押せます');
     } else {
       setText(barHint, '下のリストから選ぶと押せます');
     }
   }
 
   /* ------------------------------------------------ keyboard (PC) */
-  /* 12:00:00〜12:30 の間、Space または Enter でスタート。
+  /* 11:59:57〜12:30 の間、Space または Enter でスタート。
      入力欄（検索・variant ID・メモ）にフォーカスがあるときは何もしない。
-     12:00前はキーを横取りしない（Spaceはページのスクロールに使える）。 */
+     11:59:57前はキーを横取りしない（Spaceはページのスクロールに使える）。 */
 
   function typingInField(el) {
     if (!el) return false;
@@ -1688,10 +1689,10 @@
 
     var ms = nowMs();
     var t0 = noonOf(jstParts(ms));
-    var inLive = ms >= t0 && ms < t0 + LIVE_SPAN;
+    var inLive = ms >= t0 - PRESS_LEAD && ms < t0 + LIVE_SPAN;
     var off = startBtn.classList.contains('is-off');
 
-    if (off && !inLive) return;           // 12:00前はSpaceをスクロールに譲る
+    if (off && !inLive) return;           // 11:59:57前はSpaceをスクロールに譲る
 
     e.preventDefault();                   // Space のスクロールを抑止
     if (S.cartUrl) {
@@ -1749,9 +1750,9 @@
     if (live) {
       boardNote.innerHTML = 'スタートから <b>' + pad(mm) + ':' + pad(ss) + '</b>　在庫は数秒遅れることあり';
     } else if (ms >= t0 + LIVE_SPAN) {
-      boardNote.innerHTML = '本日は終了。次は明日 <b>12:00:00</b> です';
+      boardNote.innerHTML = '本日は終了。次は明日 <b>11:59:57</b> から押せます';
     } else {
-      boardNote.innerHTML = '本日 <b>12:00:00</b> にスタートします';
+      boardNote.innerHTML = '本日 <b>11:59:57</b> から押せます ・ 出品は <b>12:00</b>';
     }
 
     var mode = live ? 'live' : 'pre';
@@ -2339,7 +2340,7 @@
       updateStartState();
     });
 
-    // PC：Space / Enter でもスタート（12:00:00〜12:30）
+    // PC：Space / Enter でもスタート（11:59:57〜12:30）
     document.addEventListener('keydown', onKeyStart);
 
     addToggle.addEventListener('click', function () {
